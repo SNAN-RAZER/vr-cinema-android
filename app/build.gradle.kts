@@ -13,14 +13,14 @@ if (keystorePropsFile.exists()) {
 
 android {
     namespace = "com.vrcinema.player"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.vrcinema.player"
         minSdk = 24
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.0.10"
+        versionCode = 12
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -64,16 +64,27 @@ android {
     buildFeatures {
         viewBinding = true
     }
+
+    packaging {
+        jniLibs {
+            pickFirsts += listOf(
+                "lib/*/libc++_shared.so",
+                "lib/*/libopus.so"
+            )
+        }
+    }
 }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("com.google.android.material:material:1.13.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
 
     // LibVLC engine for full VLC-class video, audio, container & stream format support
-    // (MKV, AVI, MP4, MOV, WMV, FLV, WebM, TS, VOB, MPG, RMVB, 3GP, OGV, AC3, DTS, FLAC, HLS, RTSP, etc.)
     implementation("org.videolan.android:libvlc-all:3.6.5")
+
+    // Embedded Artemis (Moonlight/Apollo Android client, GPL-3.0) — built right into this APK
+    implementation(project(":artemis"))
 }

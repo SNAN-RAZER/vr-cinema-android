@@ -2,6 +2,14 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.0.0] — 2026-12-31
+### Added
+- **Built-in Artemis PC Game Streaming (`:artemis` library module)**: embedded `ClassicOldSong/moonlight-android` (`moonlight-noir` branch with `moonlight-common-c` & `enet` submodules) directly inside VR Cinema. No separate app required — tap **VR Game Mode → Open Artemis PC Gaming** (or any discovered Apollo/Sunshine host) to launch native pairing, PIN, encrypted RTSP, 120Hz, HDR, virtual display, and controller streaming right inside this APK.
+- Upgraded build toolchain to **Gradle `8.13`**, **AGP `8.13.0`**, **Kotlin `2.1.20`**, **compileSdk `36`**, and **NDK `27.0.12077973`**.
+- Updated `.github/workflows/build-release.yml` to install `android-36`, `build-tools;36.0.0`, and `ndk;27.0.12077973`.
+### Legal
+- Relicensed repository from **MIT** to **GNU GPL-3.0** (`LICENSE`) to comply with embedded Artemis / Moonlight source code.
+
 ## [1.0.10] — 2026-12-31
 ### Fixed
 - **Apollo (Windows) / Sunshine (Linux) connection bug in VR Game Mode**: tapping a discovered host no longer prefills a nonexistent `rtsp://<ip>:8554/game` URL. Both Apollo and Sunshine use the encrypted Moonlight/GameStream protocol (ports `47984/47989/48010`), so the host dialog now prioritizes **Connect with Artemis / Moonlight** (with pairing status & Web UI `:47990` shortcut), separates custom OBS/FFmpeg RTSP/SRT/UDP URLs clearly, and shows a clear diagnostic toast if a custom stream fails to connect.

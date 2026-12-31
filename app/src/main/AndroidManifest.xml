@@ -22,6 +22,7 @@
         android:required="false" />
 
     <application
+        android:name="com.limelight.ArtemisApplication"
         android:allowBackup="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"

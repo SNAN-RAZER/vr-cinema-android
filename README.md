@@ -2,8 +2,8 @@
 
 An Android app for watching **any normal 2D video** inside a mobile-insert VR headset (Google Cardboard / universal phone VR box), powered by **LibVLC** (the same playback engine as VLC Media Player) and a custom **OpenGL ES 2.0** dual-eye cinema renderer.
 
-![Version](https://img.shields.io/badge/version-1.0.10-38bdf8)
-![License](https://img.shields.io/badge/license-MIT-a855f7)
+![Version](https://img.shields.io/badge/version-2.0.0-38bdf8)
+![License](https://img.shields.io/badge/license-GPL--3.0-a855f7)
 ![Min SDK](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-34d399)
 ![Engine](https://img.shields.io/badge/engine-LibVLC%203.6.5-f97316)
 
@@ -48,7 +48,7 @@ An Android app for watching **any normal 2D video** inside a mobile-insert VR he
 - [Architecture & VR Math](docs/ARCHITECTURE.md) — Rendering pipeline, LibVLC binding, auto eye focus, and 6-DOF quaternion head tracking.
 - [VR Game Mode Guide](docs/GAME_MODE.md) — Apollo / Sunshine LAN discovery, Artemis bridge, native SBS 3D gaming, and low-latency streaming.
 - [Building & Signing Guide](docs/BUILDING_AND_SIGNING.md) — Prerequisites, Gradle builds, creating a release keystore, and installing via ADB.
-- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v1.0.10`.
+- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v2.0.0`.
 
 ## Automated Builds & Releases (GitHub Actions)
 
@@ -77,9 +77,10 @@ See [docs/BUILDING_AND_SIGNING.md](docs/BUILDING_AND_SIGNING.md) for setting up 
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE) — Copyright © 2026 **SNAN-RAZER**.
+This project is licensed under the **[GNU General Public License v3.0 (GPL-3.0)](LICENSE)** because it embeds **Artemis** (`ClassicOldSong/moonlight-android`, branch `moonlight-noir`).
 
 ### Third-Party Components
+- [Artemis / Moonlight Android](https://github.com/ClassicOldSong/moonlight-android) & `moonlight-common-c` (`:artemis` module) — GPL-3.0
 - [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) (`org.videolan.android:libvlc-all`) — LGPLv2.1+
 - AndroidX / Material Components — Apache-2.0
-- External optional PC streaming companions (not bundled): [Apollo](https://github.com/ClassicOldSong/Apollo) and [Artemis](https://github.com/ClassicOldSong/moonlight-android) — GPL-3.0
+- External PC host companion (not bundled): [Apollo](https://github.com/ClassicOldSong/Apollo) / [Sunshine](https://github.com/LizardByte/Sunshine) — GPL-3.0

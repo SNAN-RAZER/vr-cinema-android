@@ -3,6 +3,9 @@
 .kotlin/
 build/
 app/build/
+artemis/build/
+artemis/.cxx/
+.cxx/
 captures/
 *.apk
 *.aab

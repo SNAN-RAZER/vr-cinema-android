@@ -21,5 +21,16 @@
 - **Live Gamepad Detection**:
   - Automatically detects connected Bluetooth / USB gamepads (`SOURCE_GAMEPAD` / `SOURCE_JOYSTICK`) and displays the active controller in both the Game Mode hub and in-game HUD.
 
-## Note on Native Moonlight Protocol
-Both **Apollo** and **Artemis** are GPL-3.0 projects whose native Moonlight client relies on `moonlight-common-c`, ENet/RTSP crypto pairing, and NDK builds targeting `compileSdk 36`. Keeping them bridged via `GameStreamBridge` (while providing our own built-in low-latency VR RTSP/SRT/UDP/SBS viewer) keeps **VR Cinema** fast, self-contained, and cleanly separated from video mode.
+## Built-In Artemis Engine (`:artemis` Module — v2.0.0)
+As of **v2.0.0**, the full **Artemis** Android client (`ClassicOldSong/moonlight-android`, branch `moonlight-noir`, GPL-3.0, including `moonlight-common-c` & `enet`) is **compiled directly into VR Cinema** as the `:artemis` Gradle library module.
+
+- **No separate app download required!**
+- Tap **VR Game Mode → Open Artemis PC Gaming** (or tap any discovered Apollo / Sunshine host) to launch native `com.limelight.PcView` right inside VR Cinema.
+- Full native support for:
+  - Apollo (Windows) & Sunshine (Linux) pairing with 4-digit PIN
+  - Encrypted Moonlight/GameStream protocol (ports `47984`, `47989`, `48010`)
+  - 120Hz, HDR, virtual display resolution matching, and low-latency hardware decoding
+  - Xbox / PlayStation / Bluetooth / USB gamepads, keyboard, and mouse
+
+## Note on Licensing
+Because `:artemis` embeds GPL-3.0 source code, this repository is now licensed under **GNU GPL-3.0** (`LICENSE`).

@@ -73,15 +73,9 @@ class GameModeActivity : AppCompatActivity() {
             "Controller ready: ${pads.joinToString(", ")}"
         }
 
+        binding.txtClientStatus.text = "Built-in Artemis engine ready (no separate app needed)"
+        binding.btnLaunchArtemis.text = "Open Artemis PC Gaming"
         installedClients = GameStreamBridge.detectInstalledClients(this)
-        if (installedClients.isEmpty()) {
-            binding.txtClientStatus.text = "Artemis / Moonlight not installed (tap Download below for native 120Hz)"
-            binding.btnLaunchArtemis.text = "Get Artemis"
-        } else {
-            val primary = installedClients.first()
-            binding.txtClientStatus.text = "Detected client: ${primary.label}"
-            binding.btnLaunchArtemis.text = if (primary.isArtemis) "Launch Artemis" else "Launch Moonlight"
-        }
     }
 
     private fun bindControls() {
@@ -101,18 +95,8 @@ class GameModeActivity : AppCompatActivity() {
         }
 
         binding.btnLaunchArtemis.setOnClickListener {
-            val firstClient = installedClients.firstOrNull()
-            if (firstClient == null) {
-                GameStreamBridge.openExternalUrl(this, GameStreamBridge.ARTEMIS_RELEASES_URL)
-                return@setOnClickListener
-            }
             val lastHost = prefs.loadHosts().firstOrNull()?.address
-            val launched = GameStreamBridge.launchClient(this, firstClient, lastHost)
-            if (launched && !lastHost.isNullOrBlank()) {
-                Toast.makeText(this, "Copied host IP: $lastHost", Toast.LENGTH_SHORT).show()
-            } else if (!launched) {
-                Toast.makeText(this, "Could not open ${firstClient.label}", Toast.LENGTH_SHORT).show()
-            }
+            openEmbeddedArtemis(lastHost)
         }
 
         binding.btnGetApollo.setOnClickListener {
@@ -249,21 +233,26 @@ class GameModeActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun openEmbeddedArtemis(hostAddress: String?) {
+        if (!hostAddress.isNullOrBlank()) {
+            val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Apollo / Sunshine Host IP", hostAddress.trim()))
+            Toast.makeText(this, "Copied host IP: $hostAddress", Toast.LENGTH_SHORT).show()
+        }
+        startActivity(Intent(this, com.limelight.PcView::class.java))
+    }
+
     private fun showHostActionsDialog(host: GameHost) {
         val options = mutableListOf<String>()
-        val client = installedClients.firstOrNull()
-        options.add(
-            if (client != null) "Connect with ${client.label} (copies ${host.address})"
-            else "Install Artemis Client (required for Apollo/Sunshine)"
-        )
+        options.add("Play via Built-In Artemis (copies ${host.address})")
         options.add("Open Apollo/Sunshine Web UI (PIN & setup: :47990)")
         options.add("Open custom RTSP / SRT / UDP URL (OBS/FFmpeg)")
         options.add("Re-probe PC (/serverinfo)")
         options.add("Remove host")
 
         val subtitle = when {
-            host.isOnline && host.isPaired -> "Online • Paired. Ready to stream in Artemis / Moonlight."
-            host.isOnline -> "Online • Not paired yet. Connect in Artemis and enter the 4-digit PIN in the Web UI (https://${host.address}:47990)."
+            host.isOnline && host.isPaired -> "Online • Paired. Tap Play via Built-In Artemis."
+            host.isOnline -> "Online • Not paired yet. Open Built-In Artemis and enter the 4-digit PIN in https://${host.address}:47990."
             else -> "Host offline or port ${host.httpPort} blocked by firewall."
         }
 
@@ -272,14 +261,7 @@ class GameModeActivity : AppCompatActivity() {
             .setMessage(subtitle)
             .setItems(options.toTypedArray()) { _, which ->
                 when (which) {
-                    0 -> {
-                        if (client != null) {
-                            GameStreamBridge.launchClient(this, client, host.address)
-                            Toast.makeText(this, "Copied ${host.address} — select host in ${client.label}", Toast.LENGTH_LONG).show()
-                        } else {
-                            GameStreamBridge.openExternalUrl(this, GameStreamBridge.ARTEMIS_RELEASES_URL)
-                        }
-                    }
+                    0 -> openEmbeddedArtemis(host.address)
                     1 -> {
                         GameStreamBridge.openExternalUrl(this, "https://${host.address}:47990")
                     }
