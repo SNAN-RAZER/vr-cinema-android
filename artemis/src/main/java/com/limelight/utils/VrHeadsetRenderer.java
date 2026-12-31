@@ -110,7 +110,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
     private volatile boolean curvedScreen = true;
     private volatile boolean headTracking = true;
     private volatile boolean showDivider = true;
-    private volatile float screenSize = 1.15f;
+    private volatile float screenSize = 1.00f;
     private volatile float ipdOffset = 0.0f;
     private volatile float distortion = 0.15f;
     private volatile float gyroSensitivity = 1.0f;
@@ -163,7 +163,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
         curvedScreen = vrPrefs.getBoolean("curved_screen", true);
         headTracking = vrPrefs.getBoolean("head_tracking", true);
         showDivider = vrPrefs.getBoolean("show_divider", true);
-        screenSize = clamp(vrPrefs.getFloat("screen_size", 1.15f), 0.5f, 2.0f);
+        screenSize = clamp(vrPrefs.getFloat("screen_size", 1.00f), 0.5f, 2.0f);
         ipdOffset = clamp(vrPrefs.getFloat("ipd_offset", 0.0f), -0.25f, 0.25f);
         distortion = clamp(vrPrefs.getFloat("distortion", 0.15f), 0.0f, 0.60f);
         gyroSensitivity = clamp(vrPrefs.getFloat("gyro_sensitivity", 1.0f), 0.5f, 1.5f);
@@ -325,8 +325,9 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
 
     private void renderEye(int vx, int vw, int vh, float eyeSide) {
         float autoFocus = clamp(1.0f / (float) Math.sqrt(clamp(screenSize, 0.5f, 2.0f)), 0.68f, 1.35f);
-        float eyeShift = eyeSide * ipdOffset * 0.45f * autoFocus;
-        float warpCenterShift = eyeSide * ipdOffset * 0.28f * autoFocus;
+        float inwardPerEye = (0.085f - ipdOffset * 0.45f) * autoFocus;
+        float eyeShift = eyeSide * inwardPerEye * 0.55f;
+        float warpCenterShift = -eyeSide * inwardPerEye;
 
         if (!fboReady) {
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);

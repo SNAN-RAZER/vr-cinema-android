@@ -212,8 +212,9 @@ class VrGameRenderer(
         current: GameStreamProfile
     ) {
         val autoFocus = (1.0f / sqrt(current.screenSize.coerceIn(0.5f, 2.0f))).coerceIn(0.68f, 1.35f)
-        val eyeShift = eyeSide * current.ipdOffset * 0.45f * autoFocus
-        val warpCenterShift = eyeSide * current.ipdOffset * 0.28f * autoFocus
+        val inwardPerEye = (0.085f - current.ipdOffset * 0.45f) * autoFocus
+        val eyeShift = eyeSide * inwardPerEye * 0.55f
+        val warpCenterShift = -eyeSide * inwardPerEye
 
         val uvOffsetX = if (current.sbsStereo && eyeSide > 0f) 0.5f else 0f
         val uvScaleX = if (current.sbsStereo) 0.5f else 1.0f

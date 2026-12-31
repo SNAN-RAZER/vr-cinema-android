@@ -13,7 +13,7 @@ data class VrSettings(
     val hiResAudio: Boolean = true,
     val autoHdrDisplay: Boolean = true,
     val audioBoostPercent: Int = 100,  // 50 .. 200 (LibVLC gain)
-    val screenSize: Float = 1.15f,     // 0.5f .. 2.0f
+    val screenSize: Float = 1.00f,     // 0.5f .. 2.0f
     val brightness: Float = 0.95f,     // 0.1f .. 1.0f
     val ipdOffset: Float = 0.0f,       // -0.25f .. 0.25f
     val distortion: Float = 0.15f,     // 0.0f .. 0.60f
@@ -45,7 +45,7 @@ class VrPreferences(context: Context) {
             hiResAudio = prefs.getBoolean(KEY_HIRES_AUDIO, true),
             autoHdrDisplay = prefs.getBoolean(KEY_AUTO_HDR, true),
             audioBoostPercent = prefs.getInt(KEY_AUDIO_BOOST, 100).coerceIn(50, 200),
-            screenSize = prefs.getFloat(KEY_SCREEN_SIZE, 1.15f).coerceIn(0.5f, 2.0f),
+            screenSize = prefs.getFloat(KEY_SCREEN_SIZE, 1.00f).coerceIn(0.5f, 2.0f),
             brightness = prefs.getFloat(KEY_BRIGHTNESS, 0.95f).coerceIn(0.1f, 1.0f),
             ipdOffset = prefs.getFloat(KEY_IPD, 0.0f).coerceIn(-0.25f, 0.25f),
             distortion = prefs.getFloat(KEY_DISTORTION, 0.15f).coerceIn(0.0f, 0.60f),

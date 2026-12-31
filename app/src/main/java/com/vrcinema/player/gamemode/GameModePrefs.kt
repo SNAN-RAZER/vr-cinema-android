@@ -26,7 +26,7 @@ data class GameStreamProfile(
     val curvedScreen: Boolean = false,
     val headTracking: Boolean = false,
     val lowLatencyMode: Boolean = true,
-    val screenSize: Float = 1.20f,
+    val screenSize: Float = 1.00f,
     val brightness: Float = 0.95f,
     val distortion: Float = 0.14f,
     val ipdOffset: Float = 0.0f
@@ -45,7 +45,7 @@ class GameModePrefs(context: Context) {
             curvedScreen = prefs.getBoolean(KEY_CURVED, false),
             headTracking = prefs.getBoolean(KEY_HEAD_TRACK, false),
             lowLatencyMode = prefs.getBoolean(KEY_LOW_LAT, true),
-            screenSize = prefs.getFloat(KEY_SCREEN_SIZE, 1.20f).coerceIn(0.5f, 2.0f),
+            screenSize = prefs.getFloat(KEY_SCREEN_SIZE, 1.00f).coerceIn(0.5f, 2.0f),
             brightness = prefs.getFloat(KEY_BRIGHTNESS, 0.95f).coerceIn(0.1f, 1.0f),
             distortion = prefs.getFloat(KEY_DISTORTION, 0.14f).coerceIn(0.0f, 0.6f),
             ipdOffset = prefs.getFloat(KEY_IPD, 0.0f).coerceIn(-0.25f, 0.25f)

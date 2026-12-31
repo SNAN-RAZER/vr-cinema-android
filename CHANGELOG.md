@@ -2,6 +2,13 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.2.1] — 2026-12-31
+### Fixed
+- **VR Optics IPD sign & baseline bug** across all 3 renderers (`VrCinemaRenderer.kt`, `VrGameRenderer.kt`, `VrHeadsetRenderer.java`):
+  - Fixed `eyeShift` and `warpCenterShift` pulling each eye image in **opposite directions** (previously fighting each other!).
+  - Baked in the real-world modern-phone inward baseline (`+0.085` per eye ≈ `63mm` human IPD on 6.5"–6.8" phones) so **`IPD = 0%`** aligns comfortably right out of the box without slamming the slider to `-100%`.
+  - Updated default **`Screen Size`** to **`100%`** (`1.00f`) across Video Mode, Game Mode, and Built-In Artemis VR mode.
+
 ## [2.2.0] — 2026-12-31
 ### Fixed & Improved
 - **Forced landscape launch in VR Headset mode (`Game.java`)**: Artemis's `Game` activity now locks to `SCREEN_ORIENTATION_SENSOR_LANDSCAPE` when `renderMode == 3` (`MODE_VR_HEADSET`), preventing portrait-to-landscape 90° tilt bugs when inserting the phone into a headset.

@@ -241,10 +241,14 @@ class VrCinemaRenderer(
         current: VrSettings
     ) {
         // Automatic eye-focus (convergence) adjustment as screen size grows or shrinks:
-        // Larger screens relax convergence slightly so both eyes fuse comfortably without strain.
+        // On modern ~6.7" phones, the two screen-half centers sit ~77mm apart while human/lens IPD
+        // is ~63mm, so bake in a gentle inward baseline (+0.085) so 0% IPD aligns naturally.
         val autoFocus = (1.0f / sqrt(current.screenSize.coerceIn(0.5f, 2.0f))).coerceIn(0.68f, 1.35f)
-        val eyeShift = eyeSide * current.ipdOffset * 0.45f * autoFocus
-        val warpCenterShift = eyeSide * current.ipdOffset * 0.28f * autoFocus
+        val inwardPerEye = (0.085f - current.ipdOffset * 0.45f) * autoFocus
+        // Negative camera X for left eye moves the virtual screen RIGHT (inward toward the nose bridge),
+        // matching center.x = 0.5 + inwardPerEye in the warp shader so both shifts reinforce cleanly.
+        val eyeShift = eyeSide * inwardPerEye * 0.55f
+        val warpCenterShift = -eyeSide * inwardPerEye
 
         // Pass 1: Render virtual cinema screen into offscreen FBO (only if FBO is complete)
         if (!fboReady) {
