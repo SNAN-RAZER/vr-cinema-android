@@ -3,6 +3,7 @@
 An Android app for watching **any normal 2D video** inside a mobile-insert VR headset (Google Cardboard / universal phone VR box), powered by **LibVLC** (the same playback engine as VLC Media Player) and a custom **OpenGL ES 2.0** dual-eye cinema renderer.
 
 ![Version](https://img.shields.io/badge/version-1.0.9-38bdf8)
+![License](https://img.shields.io/badge/license-MIT-a855f7)
 ![Min SDK](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-34d399)
 ![Engine](https://img.shields.io/badge/engine-LibVLC%203.6.5-f97316)
 
@@ -74,4 +75,9 @@ See [docs/BUILDING_AND_SIGNING.md](docs/BUILDING_AND_SIGNING.md) for setting up 
 
 ## License
 
-Add your preferred license (e.g. MIT or GPL-3.0). Note that `org.videolan.android:libvlc-all` is licensed under LGPLv2.1+.
+This project is licensed under the [MIT License](LICENSE) — Copyright © 2026 **SNAN-RAZER**.
+
+### Third-Party Components
+- [LibVLC for Android](https://code.videolan.org/videolan/vlc-android) (`org.videolan.android:libvlc-all`) — LGPLv2.1+
+- AndroidX / Material Components — Apache-2.0
+- External optional PC streaming companions (not bundled): [Apollo](https://github.com/ClassicOldSong/Apollo) and [Artemis](https://github.com/ClassicOldSong/moonlight-android) — GPL-3.0
