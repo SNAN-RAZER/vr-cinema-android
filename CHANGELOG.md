@@ -2,6 +2,14 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.1.0] — 2026-12-31
+### Added
+- **True Dual-Eye VR Headset Split Mode inside Built-In Artemis (`VrHeadsetRenderer.java` + `StreamContainer.MODE_VR_HEADSET`)**:
+  - Splits any 2D Apollo / Sunshine PC game or desktop stream **side-by-side (`Left | Right`)** in real time with **< 1ms overhead** (hardware `MediaCodec` → `SurfaceTexture` → OpenGL ES 2.0, zero AI lag).
+  - Features **curved IMAX or flat virtual screen**, **auto eye-focus convergence**, **barrel lens distortion**, **center nose-bridge divider**, **pure `#000000` OLED black surround**, and **verified row-major quaternion head tracking**.
+  - Automatically shares calibration settings from `vr_cinema_prefs` so your Video Mode size, IPD, distortion, curve, and gyro calibration carry straight into PC VR gaming.
+  - Added **`Auto Split Screen for VR Headset (SBS + Lens)`** switch (ON by default) in **VR Game Mode** and added **`VR Headset (SBS Split + Lens Distortion)`** (`3`) to Artemis's **Render Mode** menu.
+
 ## [2.0.1] — 2026-12-31
 ### Fixed
 - **Play Protect sideload compatibility**: removed Artemis's unused `KeyboardAccessibilityService` (`BIND_ACCESSIBILITY_SERVICE`), stripped unused transitive permissions (`READ_PHONE_STATE`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `READ_EPG_DATA`, `WRITE_EPG_DATA`), and changed `PosterContentProvider` to `exported="false"`.

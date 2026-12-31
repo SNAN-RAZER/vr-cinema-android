@@ -17,6 +17,7 @@ import com.limelight.Game;
 import com.limelight.LimeLog;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.Stereo3DRenderer;
+import com.limelight.utils.VrHeadsetRenderer;
 
 /**
  * A container that manages different stream display modes and now correctly
@@ -36,12 +37,14 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
     public enum StreamMode {
         MODE_2D,
         MODE_AI_3D,
-        MODE_AI_3D_MOVIE
+        MODE_AI_3D_MOVIE,
+        MODE_VR_HEADSET
     }
 
     private Game game;
     private PreferenceConfiguration prefConfig;
     private Stereo3DRenderer mStereoRenderer;
+    private VrHeadsetRenderer mVrRenderer;
 
     private SurfaceView mSurfaceView;
     private Surface mCurrentSurface;
@@ -83,7 +86,16 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         mSurfaceView = new SurfaceView(context);
         addView(mSurfaceView, childParams);
 
-        if (renderMode != StreamMode.MODE_2D) {
+        if (renderMode == StreamMode.MODE_VR_HEADSET) {
+            GLSurfaceView glSurfaceView = new GLSurfaceView(context);
+            glSurfaceView.setEGLContextClientVersion(2);
+            glSurfaceView.setPreserveEGLContextOnPause(true);
+            mVrRenderer = new VrHeadsetRenderer(context, this);
+            glSurfaceView.setRenderer(mVrRenderer);
+            glSurfaceView.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
+            mSurfaceView = glSurfaceView;
+            addView(mSurfaceView, childParams);
+        } else if (renderMode != StreamMode.MODE_2D) {
             GLSurfaceView glSurfaceView = new GLSurfaceView(context);
             glSurfaceView.setEGLContextClientVersion(3);
             mStereoRenderer = new Stereo3DRenderer(glSurfaceView, this, context, prefConfig);
@@ -102,6 +114,9 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
     // --- Aspect Ratio and Scaling Logic ---
     public void setDesiredAspectRatio(double aspectRatio) {
         this.desiredAspectRatio = aspectRatio;
+        if (mVrRenderer != null && aspectRatio > 0.3) {
+            mVrRenderer.setVideoAspect((float) aspectRatio);
+        }
         requestLayout();
     }
 
@@ -250,6 +265,13 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         if (renderMode == StreamMode.MODE_2D) {
             isSurfaceReady = false;
             mCurrentSurface = null;
+        } else if (mVrRenderer != null) {
+            final VrHeadsetRenderer r = mVrRenderer;
+            if (mSurfaceView instanceof GLSurfaceView) {
+                ((GLSurfaceView) mSurfaceView).queueEvent(r::onSurfaceDestroyed);
+            } else {
+                r.onSurfaceDestroyed();
+            }
         } else if (mStereoRenderer != null) {
             mStereoRenderer.onSurfaceDestroyed();
         }
@@ -265,7 +287,21 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         }
     }
 
+    public void recenterVr() {
+        if (mVrRenderer != null) {
+            mVrRenderer.recenter();
+        }
+    }
+
     public void onDestroy() {
+        if (mVrRenderer != null) {
+            mVrRenderer.stopSensor();
+            final VrHeadsetRenderer r = mVrRenderer;
+            mVrRenderer = null;
+            if (mSurfaceView instanceof GLSurfaceView) {
+                ((GLSurfaceView) mSurfaceView).queueEvent(r::onSurfaceDestroyed);
+            }
+        }
         if (mStereoRenderer != null) {
             mStereoRenderer.onSurfaceDestroyed();
         }

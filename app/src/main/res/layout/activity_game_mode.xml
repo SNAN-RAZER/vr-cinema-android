@@ -240,7 +240,7 @@
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
-                        android:text="Launch Artemis"
+                        android:text="Open Artemis PC Gaming"
                         android:textAllCaps="false"
                         android:textSize="13sp"
                         app:cornerRadius="12dp" />
@@ -257,6 +257,16 @@
                         android:textSize="13sp"
                         app:cornerRadius="12dp" />
                 </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchAutoVrSplit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:checked="true"
+                    android:text="Auto Split Screen for VR Headset (SBS + Lens)"
+                    android:textColor="@color/accent_cyan"
+                    android:textSize="13sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGetArtemis"

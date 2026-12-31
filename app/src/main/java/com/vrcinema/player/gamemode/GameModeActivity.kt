@@ -124,10 +124,12 @@ class GameModeActivity : AppCompatActivity() {
         }
         binding.switchGameCurved.setOnCheckedChangeListener { _, isChecked ->
             profile = profile.copy(curvedScreen = isChecked)
+            getSharedPreferences("vr_cinema_prefs", MODE_PRIVATE).edit().putBoolean("curved_screen", isChecked).apply()
             saveAndSyncProfile()
         }
         binding.switchGameHeadTrack.setOnCheckedChangeListener { _, isChecked ->
             profile = profile.copy(headTracking = isChecked)
+            getSharedPreferences("vr_cinema_prefs", MODE_PRIVATE).edit().putBoolean("head_tracking", isChecked).apply()
             saveAndSyncProfile()
         }
         binding.switchGameLowLatency.setOnCheckedChangeListener { _, isChecked ->
@@ -234,10 +236,20 @@ class GameModeActivity : AppCompatActivity() {
     }
 
     private fun openEmbeddedArtemis(hostAddress: String?) {
+        // Auto-configure Artemis Render Mode so PC desktop & games split side-by-side in VR immediately
+        val artemisPrefs = getSharedPreferences("${packageName}_preferences", MODE_PRIVATE)
+        val useVrSplit = binding.switchAutoVrSplit.isChecked
+        artemisPrefs.edit()
+            .putString("render_mode_list", if (useVrSplit) "3" else "0")
+            .apply()
+
         if (!hostAddress.isNullOrBlank()) {
             val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
             clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Apollo / Sunshine Host IP", hostAddress.trim()))
-            Toast.makeText(this, "Copied host IP: $hostAddress", Toast.LENGTH_SHORT).show()
+            val modeMsg = if (useVrSplit) "VR Headset Split ON • Copied $hostAddress" else "Copied host IP: $hostAddress"
+            Toast.makeText(this, modeMsg, Toast.LENGTH_SHORT).show()
+        } else if (useVrSplit) {
+            Toast.makeText(this, "VR Headset Split Mode ON", Toast.LENGTH_SHORT).show()
         }
         startActivity(Intent(this, com.limelight.PcView::class.java))
     }

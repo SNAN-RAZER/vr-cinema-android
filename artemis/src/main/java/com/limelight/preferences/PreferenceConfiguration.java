@@ -890,7 +890,7 @@ private static int getFramePacingValue(Context context) {
         config.usbDriver = prefs.getBoolean(USB_DRIVER_PREF_SRING, DEFAULT_USB_DRIVER);
         config.fullScreen = prefs.getBoolean(FULL_SCREEN_PREF_STRING, DEFAULT_FULL_SCREEN);
 
-        String renderMode = prefs.getString("render_mode_list", "0");
+        String renderMode = prefs.getString("render_mode_list", "3");
         int renderModeInt = Integer.parseInt(renderMode);
         config.renderMode = renderModeInt;
 
