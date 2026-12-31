@@ -328,10 +328,9 @@ class VrCinemaRenderer(
             Matrix.setIdentityM(headMatrix, 0)
         }
 
-        // Auto-focus distance keeps angular comfort natural as screen size changes
-        val baseDist = 2.7f
-        val autoFocusDist = baseDist + (current.screenSize - 1.15f) * 0.70f
-        val screenZ = -autoFocusDist.coerceIn(2.2f, 3.7f)
+        // Base unclipped cinema distance (3.2m) adjusted smoothly by Zoom In/Out (50%-200%)
+        val zoom = current.screenZoom.coerceIn(0.5f, 2.0f)
+        val screenZ = -(3.2f / zoom).coerceIn(1.5f, 6.8f)
 
         // Apply head rotation around the viewer first, then stereo eye offset relative to the head
         Matrix.multiplyMM(combinedView, 0, viewMatrix, 0, headMatrix, 0)
@@ -373,7 +372,7 @@ class VrCinemaRenderer(
 
         val cols = 32
         val rows = 16
-        val baseHeight = 2.40f
+        val baseHeight = 1.85f
         val baseWidth = baseHeight * aspect
 
         val vertices = FloatArray((cols + 1) * (rows + 1) * 3)

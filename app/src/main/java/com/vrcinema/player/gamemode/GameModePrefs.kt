@@ -27,6 +27,7 @@ data class GameStreamProfile(
     val headTracking: Boolean = false,
     val lowLatencyMode: Boolean = true,
     val screenSize: Float = 1.00f,
+    val screenZoom: Float = 1.00f,
     val brightness: Float = 0.95f,
     val distortion: Float = 0.14f,
     val ipdOffset: Float = 0.0f
@@ -46,6 +47,7 @@ class GameModePrefs(context: Context) {
             headTracking = prefs.getBoolean(KEY_HEAD_TRACK, false),
             lowLatencyMode = prefs.getBoolean(KEY_LOW_LAT, true),
             screenSize = prefs.getFloat(KEY_SCREEN_SIZE, 1.00f).coerceIn(0.5f, 2.0f),
+            screenZoom = prefs.getFloat(KEY_SCREEN_ZOOM, 1.00f).coerceIn(0.5f, 2.0f),
             brightness = prefs.getFloat(KEY_BRIGHTNESS, 0.95f).coerceIn(0.1f, 1.0f),
             distortion = prefs.getFloat(KEY_DISTORTION, 0.14f).coerceIn(0.0f, 0.6f),
             ipdOffset = prefs.getFloat(KEY_IPD, 0.0f).coerceIn(-0.25f, 0.25f)
@@ -63,6 +65,7 @@ class GameModePrefs(context: Context) {
             .putBoolean(KEY_HEAD_TRACK, profile.headTracking)
             .putBoolean(KEY_LOW_LAT, profile.lowLatencyMode)
             .putFloat(KEY_SCREEN_SIZE, profile.screenSize)
+            .putFloat(KEY_SCREEN_ZOOM, profile.screenZoom)
             .putFloat(KEY_BRIGHTNESS, profile.brightness)
             .putFloat(KEY_DISTORTION, profile.distortion)
             .putFloat(KEY_IPD, profile.ipdOffset)
@@ -141,6 +144,7 @@ class GameModePrefs(context: Context) {
         private const val KEY_HEAD_TRACK = "gm_head_track"
         private const val KEY_LOW_LAT = "gm_low_lat"
         private const val KEY_SCREEN_SIZE = "gm_screen_size"
+        private const val KEY_SCREEN_ZOOM = "gm_screen_zoom"
         private const val KEY_BRIGHTNESS = "gm_brightness"
         private const val KEY_DISTORTION = "gm_distortion"
         private const val KEY_IPD = "gm_ipd"

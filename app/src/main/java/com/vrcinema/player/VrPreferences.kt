@@ -14,6 +14,7 @@ data class VrSettings(
     val autoHdrDisplay: Boolean = true,
     val audioBoostPercent: Int = 100,  // 50 .. 200 (LibVLC gain)
     val screenSize: Float = 1.00f,     // 0.5f .. 2.0f
+    val screenZoom: Float = 1.00f,     // 0.5f .. 2.0f (distance zoom: <1 farther, >1 closer)
     val brightness: Float = 0.95f,     // 0.1f .. 1.0f
     val ipdOffset: Float = 0.0f,       // -0.25f .. 0.25f
     val distortion: Float = 0.15f,     // 0.0f .. 0.60f
@@ -46,6 +47,7 @@ class VrPreferences(context: Context) {
             autoHdrDisplay = prefs.getBoolean(KEY_AUTO_HDR, true),
             audioBoostPercent = prefs.getInt(KEY_AUDIO_BOOST, 100).coerceIn(50, 200),
             screenSize = prefs.getFloat(KEY_SCREEN_SIZE, 1.00f).coerceIn(0.5f, 2.0f),
+            screenZoom = prefs.getFloat(KEY_SCREEN_ZOOM, 1.00f).coerceIn(0.5f, 2.0f),
             brightness = prefs.getFloat(KEY_BRIGHTNESS, 0.95f).coerceIn(0.1f, 1.0f),
             ipdOffset = prefs.getFloat(KEY_IPD, 0.0f).coerceIn(-0.25f, 0.25f),
             distortion = prefs.getFloat(KEY_DISTORTION, 0.15f).coerceIn(0.0f, 0.60f),
@@ -69,6 +71,7 @@ class VrPreferences(context: Context) {
             .putBoolean(KEY_AUTO_HDR, settings.autoHdrDisplay)
             .putInt(KEY_AUDIO_BOOST, settings.audioBoostPercent)
             .putFloat(KEY_SCREEN_SIZE, settings.screenSize)
+            .putFloat(KEY_SCREEN_ZOOM, settings.screenZoom)
             .putFloat(KEY_BRIGHTNESS, settings.brightness)
             .putFloat(KEY_IPD, settings.ipdOffset)
             .putFloat(KEY_DISTORTION, settings.distortion)
@@ -141,6 +144,7 @@ class VrPreferences(context: Context) {
         private const val KEY_AUTO_HDR = "auto_hdr_display"
         private const val KEY_AUDIO_BOOST = "audio_boost_percent"
         private const val KEY_SCREEN_SIZE = "screen_size"
+        private const val KEY_SCREEN_ZOOM = "screen_zoom"
         private const val KEY_BRIGHTNESS = "brightness"
         private const val KEY_IPD = "ipd_offset"
         private const val KEY_DISTORTION = "distortion"

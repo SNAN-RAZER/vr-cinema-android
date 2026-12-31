@@ -323,6 +323,10 @@ class VrGameStreamActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListe
             profile = profile.copy(screenSize = 0.50f + p / 100f)
             saveAndSync()
         })
+        binding.seekGameZoom.setOnSeekBarChangeListener(simpleSeek { p ->
+            profile = profile.copy(screenZoom = 0.50f + p / 100f)
+            saveAndSync()
+        })
         binding.seekGameDistortion.setOnSeekBarChangeListener(simpleSeek { p ->
             profile = profile.copy(distortion = p / 100f)
             saveAndSync()
@@ -363,10 +367,12 @@ class VrGameStreamActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListe
 
         binding.btnToggleSbs.text = if (profile.sbsStereo) "SBS 3D" else "2D VR"
         binding.txtGameSizeLabel.text = "Screen Size: ${(profile.screenSize * 100).roundToInt()}%"
+        binding.txtGameZoomLabel.text = "Zoom In / Out: ${(profile.screenZoom * 100).roundToInt()}%"
         binding.txtGameDistortionLabel.text = "Lens Distortion: ${(profile.distortion * 100).roundToInt()}%"
         binding.txtGameIpdLabel.text = "Eye Separation (IPD): ${(profile.ipdOffset * 400).roundToInt()}%"
 
         binding.seekGameSize.progress = ((profile.screenSize - 0.50f) * 100f).roundToInt().coerceIn(0, 150)
+        binding.seekGameZoom.progress = ((profile.screenZoom - 0.50f) * 100f).roundToInt().coerceIn(0, 150)
         binding.seekGameDistortion.progress = (profile.distortion * 100f).roundToInt().coerceIn(0, 60)
         binding.seekGameIpd.progress = (profile.ipdOffset * 200f + 50f).roundToInt().coerceIn(0, 100)
 

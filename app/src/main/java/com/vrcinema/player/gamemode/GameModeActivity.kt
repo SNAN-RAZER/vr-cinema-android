@@ -136,6 +136,77 @@ class GameModeActivity : AppCompatActivity() {
             profile = profile.copy(lowLatencyMode = isChecked)
             saveAndSyncProfile()
         }
+
+        val vrPrefs = getSharedPreferences("vr_cinema_prefs", MODE_PRIVATE)
+        binding.seekGameHubSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val size = 0.50f + p / 100f
+                vrPrefs.edit().putFloat("screen_size", size).apply()
+                profile = profile.copy(screenSize = size)
+                binding.txtGameHubSizeLabel.text = "Screen Size: ${(size * 100).toInt()}%"
+                prefs.saveProfile(profile)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
+        binding.seekGameHubZoom.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val zoom = 0.50f + p / 100f
+                vrPrefs.edit().putFloat("screen_zoom", zoom).apply()
+                profile = profile.copy(screenZoom = zoom)
+                binding.txtGameHubZoomLabel.text = "Zoom In / Out: ${(zoom * 100).toInt()}%"
+                prefs.saveProfile(profile)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
+        binding.seekGameHubIpd.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val ipd = (p - 50) / 200f
+                vrPrefs.edit().putFloat("ipd_offset", ipd).apply()
+                profile = profile.copy(ipdOffset = ipd)
+                binding.txtGameHubIpdLabel.text = "Eye Separation (IPD): ${(ipd * 400).toInt()}%"
+                prefs.saveProfile(profile)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
+        binding.seekGameHubDist.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val dist = p / 100f
+                vrPrefs.edit().putFloat("distortion", dist).apply()
+                profile = profile.copy(distortion = dist)
+                binding.txtGameHubDistLabel.text = "Lens Distortion: ${(dist * 100).toInt()}%"
+                prefs.saveProfile(profile)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
+        binding.btnGameHubResetVr.setOnClickListener {
+            vrPrefs.edit()
+                .putFloat("screen_size", 1.00f)
+                .putFloat("screen_zoom", 1.00f)
+                .putFloat("ipd_offset", 0.00f)
+                .putFloat("distortion", 0.15f)
+                .putBoolean("head_tracking", true)
+                .putBoolean("curved_screen", true)
+                .putBoolean("show_divider", true)
+                .apply()
+            profile = profile.copy(
+                screenSize = 1.00f,
+                screenZoom = 1.00f,
+                ipdOffset = 0.00f,
+                distortion = 0.15f,
+                headTracking = true,
+                curvedScreen = true
+            )
+            saveAndSyncProfile()
+            Toast.makeText(this, "VR screen reset to defaults", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun saveAndSyncProfile() {
@@ -161,6 +232,20 @@ class GameModeActivity : AppCompatActivity() {
         if (binding.switchGameLowLatency.isChecked != profile.lowLatencyMode) {
             binding.switchGameLowLatency.isChecked = profile.lowLatencyMode
         }
+
+        val vrPrefs = getSharedPreferences("vr_cinema_prefs", MODE_PRIVATE)
+        val vrSize = vrPrefs.getFloat("screen_size", 1.00f).coerceIn(0.50f, 2.00f)
+        val vrZoom = vrPrefs.getFloat("screen_zoom", 1.00f).coerceIn(0.50f, 2.00f)
+        val vrIpd = vrPrefs.getFloat("ipd_offset", 0.00f).coerceIn(-0.25f, 0.25f)
+        val vrDist = vrPrefs.getFloat("distortion", 0.15f).coerceIn(0.00f, 0.60f)
+        binding.txtGameHubSizeLabel.text = "Screen Size: ${(vrSize * 100).toInt()}%"
+        binding.seekGameHubSize.progress = ((vrSize - 0.50f) * 100f).toInt().coerceIn(0, 150)
+        binding.txtGameHubZoomLabel.text = "Zoom In / Out: ${(vrZoom * 100).toInt()}%"
+        binding.seekGameHubZoom.progress = ((vrZoom - 0.50f) * 100f).toInt().coerceIn(0, 150)
+        binding.txtGameHubIpdLabel.text = "Eye Separation (IPD): ${(vrIpd * 400).toInt()}%"
+        binding.seekGameHubIpd.progress = (vrIpd * 200f + 50f).toInt().coerceIn(0, 100)
+        binding.txtGameHubDistLabel.text = "Lens Distortion: ${(vrDist * 100).toInt()}%"
+        binding.seekGameHubDist.progress = (vrDist * 100f).toInt().coerceIn(0, 60)
     }
 
     private fun renderHosts() {

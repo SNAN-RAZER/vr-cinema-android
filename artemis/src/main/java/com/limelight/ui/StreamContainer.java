@@ -1,24 +1,32 @@
 package com.limelight.ui;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
 import android.view.GestureDetector;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.View;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.limelight.Game;
 import com.limelight.LimeLog;
+import com.limelight.R;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.Stereo3DRenderer;
 import com.limelight.utils.VrHeadsetRenderer;
@@ -50,6 +58,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
     private Stereo3DRenderer mStereoRenderer;
     private VrHeadsetRenderer mVrRenderer;
     private GestureDetector mVrDoubleTapDetector;
+    private View mVrSetupPanel;
 
     private SurfaceView mSurfaceView;
     private Surface mCurrentSurface;
@@ -111,6 +120,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
             glSurfaceView.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
             mSurfaceView = glSurfaceView;
             addView(mSurfaceView, childParams);
+            attachVrSetupOverlay(context, childParams);
         } else if (renderMode != StreamMode.MODE_2D) {
             GLSurfaceView glSurfaceView = new GLSurfaceView(context);
             glSurfaceView.setEGLContextClientVersion(3);
@@ -180,9 +190,172 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         measureChildren(childWidthMeasureSpec, childHeightMeasureSpec);
     }
 
+    private void attachVrSetupOverlay(Context context, LayoutParams params) {
+        final SharedPreferences vrPrefs = context.getSharedPreferences("vr_cinema_prefs", Context.MODE_PRIVATE);
+        View overlay = LayoutInflater.from(context).inflate(R.layout.vr_stream_setup_overlay, this, false);
+        addView(overlay, params);
+
+        final Button btnOpen = overlay.findViewById(R.id.btnVrQuickSetup);
+        final View panel = overlay.findViewById(R.id.vrQuickPanel);
+        mVrSetupPanel = panel;
+
+        final TextView txtZoom = overlay.findViewById(R.id.txtVrZoomLabel);
+        final SeekBar seekZoom = overlay.findViewById(R.id.seekVrZoom);
+        final Button btnZoomOut = overlay.findViewById(R.id.btnVrZoomOut);
+        final Button btnZoomIn = overlay.findViewById(R.id.btnVrZoomIn);
+
+        final TextView txtSize = overlay.findViewById(R.id.txtVrSizeLabel);
+        final SeekBar seekSize = overlay.findViewById(R.id.seekVrSize);
+        final Button btnSizeDown = overlay.findViewById(R.id.btnVrSizeDown);
+        final Button btnSizeUp = overlay.findViewById(R.id.btnVrSizeUp);
+
+        final TextView txtIpd = overlay.findViewById(R.id.txtVrIpdLabel);
+        final SeekBar seekIpd = overlay.findViewById(R.id.seekVrIpd);
+
+        final TextView txtDist = overlay.findViewById(R.id.txtVrDistLabel);
+        final SeekBar seekDist = overlay.findViewById(R.id.seekVrDist);
+
+        final Switch swTrack = overlay.findViewById(R.id.switchVrHeadTrack);
+        final Switch swCurved = overlay.findViewById(R.id.switchVrCurved);
+        final Switch swDivider = overlay.findViewById(R.id.switchVrDivider);
+
+        final Button btnRecenter = overlay.findViewById(R.id.btnVrRecenter);
+        final Button btnReset = overlay.findViewById(R.id.btnVrReset);
+        final Button btnClose = overlay.findViewById(R.id.btnVrClose);
+
+        final Runnable refreshUi = () -> {
+            float zoom = vrPrefs.getFloat("screen_zoom", 1.00f);
+            float size = vrPrefs.getFloat("screen_size", 1.00f);
+            float ipd = vrPrefs.getFloat("ipd_offset", 0.00f);
+            float dist = vrPrefs.getFloat("distortion", 0.15f);
+            boolean track = vrPrefs.getBoolean("head_tracking", true);
+            boolean curved = vrPrefs.getBoolean("curved_screen", true);
+            boolean div = vrPrefs.getBoolean("show_divider", true);
+
+            txtZoom.setText("Zoom: " + Math.round(zoom * 100f) + "%");
+            seekZoom.setProgress(Math.max(0, Math.min(150, Math.round((zoom - 0.50f) * 100f))));
+            txtSize.setText("Screen Size: " + Math.round(size * 100f) + "%");
+            seekSize.setProgress(Math.max(0, Math.min(150, Math.round((size - 0.50f) * 100f))));
+            txtIpd.setText("Eye Separation (IPD): " + Math.round(ipd * 400f) + "%");
+            seekIpd.setProgress(Math.max(0, Math.min(100, Math.round(ipd * 200f + 50f))));
+            txtDist.setText("Lens Distortion: " + Math.round(dist * 100f) + "%");
+            seekDist.setProgress(Math.max(0, Math.min(60, Math.round(dist * 100f))));
+
+            if (swTrack.isChecked() != track) swTrack.setChecked(track);
+            if (swCurved.isChecked() != curved) swCurved.setChecked(curved);
+            if (swDivider.isChecked() != div) swDivider.setChecked(div);
+            if (mVrRenderer != null) mVrRenderer.reloadSettings();
+        };
+        refreshUi.run();
+
+        btnOpen.setOnClickListener(v -> {
+            refreshUi.run();
+            panel.setVisibility(panel.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+        });
+        btnClose.setOnClickListener(v -> panel.setVisibility(View.GONE));
+        btnRecenter.setOnClickListener(v -> {
+            if (mVrRenderer != null) mVrRenderer.recenter();
+            Toast.makeText(getContext(), "VR screen recentered", Toast.LENGTH_SHORT).show();
+        });
+        btnReset.setOnClickListener(v -> {
+            vrPrefs.edit()
+                    .putFloat("screen_zoom", 1.00f)
+                    .putFloat("screen_size", 1.00f)
+                    .putFloat("ipd_offset", 0.00f)
+                    .putFloat("distortion", 0.15f)
+                    .putBoolean("head_tracking", true)
+                    .putBoolean("curved_screen", true)
+                    .putBoolean("show_divider", true)
+                    .apply();
+            refreshUi.run();
+            if (mVrRenderer != null) mVrRenderer.recenter();
+        });
+
+        btnZoomOut.setOnClickListener(v -> {
+            float z = Math.max(0.50f, vrPrefs.getFloat("screen_zoom", 1.00f) - 0.10f);
+            vrPrefs.edit().putFloat("screen_zoom", z).apply();
+            refreshUi.run();
+        });
+        btnZoomIn.setOnClickListener(v -> {
+            float z = Math.min(2.00f, vrPrefs.getFloat("screen_zoom", 1.00f) + 0.10f);
+            vrPrefs.edit().putFloat("screen_zoom", z).apply();
+            refreshUi.run();
+        });
+        btnSizeDown.setOnClickListener(v -> {
+            float s = Math.max(0.50f, vrPrefs.getFloat("screen_size", 1.00f) - 0.10f);
+            vrPrefs.edit().putFloat("screen_size", s).apply();
+            refreshUi.run();
+        });
+        btnSizeUp.setOnClickListener(v -> {
+            float s = Math.min(2.00f, vrPrefs.getFloat("screen_size", 1.00f) + 0.10f);
+            vrPrefs.edit().putFloat("screen_size", s).apply();
+            refreshUi.run();
+        });
+
+        seekZoom.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                if (!fromUser) return;
+                float z = 0.50f + p / 100f;
+                vrPrefs.edit().putFloat("screen_zoom", z).apply();
+                txtZoom.setText("Zoom: " + Math.round(z * 100f) + "%");
+                if (mVrRenderer != null) mVrRenderer.reloadSettings();
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
+        });
+        seekSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                if (!fromUser) return;
+                float s = 0.50f + p / 100f;
+                vrPrefs.edit().putFloat("screen_size", s).apply();
+                txtSize.setText("Screen Size: " + Math.round(s * 100f) + "%");
+                if (mVrRenderer != null) mVrRenderer.reloadSettings();
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
+        });
+        seekIpd.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                if (!fromUser) return;
+                float ipd = (p - 50) / 200f;
+                vrPrefs.edit().putFloat("ipd_offset", ipd).apply();
+                txtIpd.setText("Eye Separation (IPD): " + Math.round(ipd * 400f) + "%");
+                if (mVrRenderer != null) mVrRenderer.reloadSettings();
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
+        });
+        seekDist.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                if (!fromUser) return;
+                float d = p / 100f;
+                vrPrefs.edit().putFloat("distortion", d).apply();
+                txtDist.setText("Lens Distortion: " + Math.round(d * 100f) + "%");
+                if (mVrRenderer != null) mVrRenderer.reloadSettings();
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
+        });
+        swTrack.setOnCheckedChangeListener((bw, checked) -> {
+            vrPrefs.edit().putBoolean("head_tracking", checked).apply();
+            if (mVrRenderer != null) {
+                mVrRenderer.reloadSettings();
+                if (checked) mVrRenderer.recenter();
+            }
+        });
+        swCurved.setOnCheckedChangeListener((bw, checked) -> {
+            vrPrefs.edit().putBoolean("curved_screen", checked).apply();
+            if (mVrRenderer != null) mVrRenderer.reloadSettings();
+        });
+        swDivider.setOnCheckedChangeListener((bw, checked) -> {
+            vrPrefs.edit().putBoolean("show_divider", checked).apply();
+            if (mVrRenderer != null) mVrRenderer.reloadSettings();
+        });
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (mVrDoubleTapDetector != null) {
+        if (mVrDoubleTapDetector != null && (mVrSetupPanel == null || mVrSetupPanel.getVisibility() != View.VISIBLE)) {
             mVrDoubleTapDetector.onTouchEvent(ev);
         }
         return super.dispatchTouchEvent(ev);

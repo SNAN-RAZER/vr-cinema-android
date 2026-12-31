@@ -2,6 +2,13 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.3.0] — 2026-12-31
+### Fixed
+- **Fixed screen edge clipping during VR streaming**: updated base virtual screen geometry across all 3 renderers (`baseHeight = 1.85f` at `3.2m` distance) so `100%` size + `100%` zoom fits completely inside both eye viewports with clean margins.
+### Added
+- **Live `VR Setup` floating panel inside Built-In Artemis streaming** (`vr_stream_setup_overlay.xml` + `StreamContainer.java`): tap the subtle **VR Setup** button anytime during a live PC stream to adjust **Zoom In / Out (`50% – 200%`, with `-` / `+` buttons)**, **Screen Size (`50% – 200%`, with `-` / `+` buttons)**, **Eye Separation (IPD)**, **Lens Distortion**, **Head Tracking ON/OFF**, **Curved IMAX**, **Center Divider**, **Recenter**, and **Reset** in real time.
+- **Screen Zoom (`50% – 200%`)** added across Video Mode, Game Mode Hub, Custom VR Stream, and Built-In Artemis (all synced via `vr_cinema_prefs`).
+
 ## [2.2.1] — 2026-12-31
 ### Fixed
 - **VR Optics IPD sign & baseline bug** across all 3 renderers (`VrCinemaRenderer.kt`, `VrGameRenderer.kt`, `VrHeadsetRenderer.java`):

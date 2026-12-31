@@ -111,6 +111,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
     private volatile boolean headTracking = true;
     private volatile boolean showDivider = true;
     private volatile float screenSize = 1.00f;
+    private volatile float screenZoom = 1.00f;
     private volatile float ipdOffset = 0.0f;
     private volatile float distortion = 0.15f;
     private volatile float gyroSensitivity = 1.0f;
@@ -164,6 +165,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
         headTracking = vrPrefs.getBoolean("head_tracking", true);
         showDivider = vrPrefs.getBoolean("show_divider", true);
         screenSize = clamp(vrPrefs.getFloat("screen_size", 1.00f), 0.5f, 2.0f);
+        screenZoom = clamp(vrPrefs.getFloat("screen_zoom", 1.00f), 0.5f, 2.0f);
         ipdOffset = clamp(vrPrefs.getFloat("ipd_offset", 0.0f), -0.25f, 0.25f);
         distortion = clamp(vrPrefs.getFloat("distortion", 0.15f), 0.0f, 0.60f);
         gyroSensitivity = clamp(vrPrefs.getFloat("gyro_sensitivity", 1.0f), 0.5f, 1.5f);
@@ -380,7 +382,8 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
             Matrix.setIdentityM(headMatrix, 0);
         }
 
-        float screenZ = -clamp(2.7f + (screenSize - 1.15f) * 0.70f, 2.2f, 3.7f);
+        float zoom = clamp(screenZoom, 0.5f, 2.0f);
+        float screenZ = -clamp(3.2f / zoom, 1.5f, 6.8f);
         Matrix.multiplyMM(combinedView, 0, viewMatrix, 0, headMatrix, 0);
 
         Matrix.setIdentityM(modelMatrix, 0);
@@ -467,7 +470,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
 
         int cols = 32;
         int rows = 16;
-        float baseHeight = 2.40f;
+        float baseHeight = 1.85f;
         float baseWidth = baseHeight * aspect;
 
         float[] vertices = new float[(cols + 1) * (rows + 1) * 3];

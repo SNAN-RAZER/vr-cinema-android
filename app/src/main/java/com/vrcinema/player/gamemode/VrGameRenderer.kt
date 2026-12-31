@@ -285,7 +285,8 @@ class VrGameRenderer(
             Matrix.setIdentityM(headMatrix, 0)
         }
 
-        val screenZ = -(2.7f + (current.screenSize - 1.15f) * 0.70f).coerceIn(2.2f, 3.7f)
+        val zoom = current.screenZoom.coerceIn(0.5f, 2.0f)
+        val screenZ = -(3.2f / zoom).coerceIn(1.5f, 6.8f)
         Matrix.multiplyMM(combinedView, 0, viewMatrix, 0, headMatrix, 0)
 
         Matrix.setIdentityM(modelMatrix, 0)
@@ -326,7 +327,7 @@ class VrGameRenderer(
 
         val cols = 32
         val rows = 16
-        val baseHeight = 2.40f
+        val baseHeight = 1.85f
         val baseWidth = baseHeight * aspect
 
         val vertices = FloatArray((cols + 1) * (rows + 1) * 3)

@@ -534,6 +534,13 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
             saveAndApplySettings()
         })
 
+        binding.seekScreenZoom.setOnSeekBarChangeListener(simpleSeekListener { progress ->
+            // 0..150 -> 0.50..2.00
+            val zoom = 0.50f + (progress / 100f)
+            settings = settings.copy(screenZoom = zoom)
+            saveAndApplySettings()
+        })
+
         binding.seekIpd.setOnSeekBarChangeListener(simpleSeekListener { progress ->
             val ipd = (progress - 50) / 200f
             settings = settings.copy(ipdOffset = ipd)
@@ -692,10 +699,12 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
         binding.seekBrightness.progress = ((settings.brightness - 0.10f) * 100f).roundToInt().coerceIn(0, 90)
 
         binding.txtScreenSizeLabel.text = "Screen Size: ${(settings.screenSize * 100).roundToInt()}%"
+        binding.txtScreenZoomLabel.text = "Zoom In / Out: ${(settings.screenZoom * 100).roundToInt()}%"
         binding.txtIpdLabel.text = "Eye Separation (IPD): ${(settings.ipdOffset * 400).roundToInt()}%"
         binding.txtDistortionLabel.text = "Lens Distortion: ${(settings.distortion * 100).roundToInt()}%"
 
         binding.seekScreenSize.progress = ((settings.screenSize - 0.50f) * 100f).roundToInt().coerceIn(0, 150)
+        binding.seekScreenZoom.progress = ((settings.screenZoom - 0.50f) * 100f).roundToInt().coerceIn(0, 150)
         binding.seekIpd.progress = (settings.ipdOffset * 200f + 50f).roundToInt().coerceIn(0, 100)
         binding.seekDistortion.progress = (settings.distortion * 100f).roundToInt().coerceIn(0, 60)
 
