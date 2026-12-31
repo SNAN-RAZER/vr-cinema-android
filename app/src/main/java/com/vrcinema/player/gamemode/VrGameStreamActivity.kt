@@ -21,6 +21,7 @@ import android.widget.SeekBar
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
+import com.vrcinema.player.DisplayAudioOptimizer
 import com.vrcinema.player.HeadTracker
 import com.vrcinema.player.databinding.ActivityVrGameStreamBinding
 import org.videolan.libvlc.LibVLC
@@ -86,6 +87,8 @@ class VrGameStreamActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListe
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         maxStreamVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        val caps = DisplayAudioOptimizer.detectCapabilities(this)
+        DisplayAudioOptimizer.applyOptimalDisplayMode(this, caps, true)
 
         binding.txtGameStreamTitle.text = streamTitle
 
@@ -225,6 +228,8 @@ class VrGameStreamActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListe
                 "--clock-synchro=0",
                 "--avcodec-hw=any",
                 "--avcodec-threads=0",
+                "--aout=audiotrack",
+                "--audio-resampler=soxr",
                 "--no-audio-time-stretch"
             )
             val vlc = LibVLC(this, options)
@@ -459,6 +464,7 @@ class VrGameStreamActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListe
         mediaPlayer = null
         libVLC?.release()
         libVLC = null
+        binding.gameGlSurfaceView.queueEvent { renderer.release() }
         super.onDestroy()
     }
 

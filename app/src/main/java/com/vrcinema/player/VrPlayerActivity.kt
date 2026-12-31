@@ -3,6 +3,8 @@ package com.vrcinema.player
 import android.content.Context
 import android.content.Intent
 import android.graphics.SurfaceTexture
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.Uri
 import android.opengl.GLSurfaceView
@@ -41,6 +43,11 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
     private lateinit var settings: VrSettings
     private lateinit var gestureDetector: GestureDetector
     private lateinit var audioManager: AudioManager
+    private lateinit var hardwareCaps: HardwareCapabilities
+    private var audioFocusRequest: AudioFocusRequest? = null
+    private var hasAudioFocus = false
+    private var resumeAfterFocusGain = false
+    private var hasEnded = false
     private var touchSlop = 24
     private var swipeStartX = 0f
     private var swipeStartY = 0f
@@ -86,6 +93,9 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         maxStreamVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        hardwareCaps = DisplayAudioOptimizer.detectCapabilities(this)
+        DisplayAudioOptimizer.applyOptimalDisplayMode(this, hardwareCaps, settings.autoHdrDisplay)
+        binding.txtHardwareBadge.text = hardwareCaps.toSummaryBadge()
 
         resolveIncomingVideo()
         if (videoUriString.isEmpty()) {
@@ -231,7 +241,7 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
                         audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0)
                         if (targetVol > 0 && isMuted) {
                             isMuted = false
-                            mediaPlayer?.volume = 100
+                            mediaPlayer?.volume = settings.audioBoostPercent
                             binding.btnMute.setImageResource(R.drawable.ic_volume_up)
                         }
                         val pct = ((targetVol.toFloat() / maxStreamVolume) * 100f).roundToInt().coerceIn(0, 100)
@@ -300,8 +310,14 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
                 "--network-caching=3000",
                 "--no-audio-time-stretch",
                 "--avcodec-hw=any",
-                "--avcodec-threads=0"
+                "--avcodec-threads=0",
+                "--aout=audiotrack",
+                "--audio-desync=0"
             )
+            if (settings.hiResAudio) {
+                // High-precision SoX resampler for cleaner Hi-Res / 24-bit / multi-channel audio
+                options.add("--audio-resampler=soxr")
+            }
             val vlc = LibVLC(this, options)
             val mp = MediaPlayer(vlc)
 
@@ -315,6 +331,7 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
                                 if (pct < 100f) View.VISIBLE else View.GONE
                         }
                         MediaPlayer.Event.Playing -> {
+                            hasEnded = false
                             binding.progressBuffering.visibility = View.GONE
                             binding.btnPlayPause.setImageResource(R.drawable.ic_pause)
                             if (!hasAppliedResumeSeek && pendingResumeSeekMs > 2000L) {
@@ -327,6 +344,7 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
                             binding.btnPlayPause.setImageResource(R.drawable.ic_play)
                         }
                         MediaPlayer.Event.EndReached -> {
+                            hasEnded = true
                             binding.btnPlayPause.setImageResource(R.drawable.ic_play)
                             prefs.saveRecentVideo(videoUriString, videoTitle, 0L)
                         }
@@ -363,7 +381,8 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
             mp.media = media
             media.release()
 
-            mp.volume = if (isMuted) 0 else 100
+            mp.volume = if (isMuted) 0 else settings.audioBoostPercent
+            requestAudioFocus()
             mp.play()
 
             libVLC = vlc
@@ -465,7 +484,7 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
 
         binding.btnMute.setOnClickListener {
             isMuted = !isMuted
-            mediaPlayer?.volume = if (isMuted) 0 else 100
+            mediaPlayer?.volume = if (isMuted) 0 else settings.audioBoostPercent
             binding.btnMute.setImageResource(
                 if (isMuted) R.drawable.ic_volume_off else R.drawable.ic_volume_up
             )
@@ -552,6 +571,36 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
                 reloadCurrentMediaWithDecoder()
             }
         }
+
+        binding.switchAutoHdr.setOnCheckedChangeListener { _, isChecked ->
+            if (settings.autoHdrDisplay != isChecked) {
+                settings = settings.copy(autoHdrDisplay = isChecked)
+                saveAndApplySettings()
+                DisplayAudioOptimizer.applyOptimalDisplayMode(this, hardwareCaps, isChecked)
+            }
+        }
+
+        binding.switchHiResAudio.setOnCheckedChangeListener { _, isChecked ->
+            if (settings.hiResAudio != isChecked) {
+                settings = settings.copy(hiResAudio = isChecked)
+                saveAndApplySettings()
+                Toast.makeText(
+                    this,
+                    if (isChecked) "Hi-Res SoX audio enabled (applies on next open)" else "Standard audio resampler (applies on next open)",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        binding.seekAudioBoost.setOnSeekBarChangeListener(simpleSeekListener { progress ->
+            // 0..150 -> 50..200%
+            val boost = 50 + progress
+            settings = settings.copy(audioBoostPercent = boost)
+            if (!isMuted) {
+                mediaPlayer?.volume = boost
+            }
+            saveAndApplySettings()
+        })
 
         binding.seekGyroSens.setOnSeekBarChangeListener(simpleSeekListener { progress ->
             // 0..100 -> 0.50..1.50
@@ -662,6 +711,14 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
         if (binding.switchSoftwareDecoder.isChecked != settings.softwareDecoder) {
             binding.switchSoftwareDecoder.isChecked = settings.softwareDecoder
         }
+        if (binding.switchAutoHdr.isChecked != settings.autoHdrDisplay) {
+            binding.switchAutoHdr.isChecked = settings.autoHdrDisplay
+        }
+        if (binding.switchHiResAudio.isChecked != settings.hiResAudio) {
+            binding.switchHiResAudio.isChecked = settings.hiResAudio
+        }
+        binding.txtAudioBoostLabel.text = "Audio Gain / Boost: ${settings.audioBoostPercent}%"
+        binding.seekAudioBoost.progress = (settings.audioBoostPercent - 50).coerceIn(0, 150)
         binding.txtGyroSensLabel.text = "Gyro Sensitivity: ${(settings.gyroSensitivity * 100).roundToInt()}%"
         binding.seekGyroSens.progress = ((settings.gyroSensitivity - 0.5f) * 100f).roundToInt().coerceIn(0, 100)
         if (binding.switchInvertYaw.isChecked != settings.invertYaw) {
@@ -676,9 +733,11 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
         val vlc = libVLC ?: return
         val mp = mediaPlayer ?: return
         try {
+            val wasPlaying = mp.isPlaying
             val currentPos = mp.time.coerceAtLeast(0L)
             pendingResumeSeekMs = currentPos
             hasAppliedResumeSeek = false
+            hasEnded = false
 
             mp.stop()
             try {
@@ -699,13 +758,82 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
             media.setHWDecoderEnabled(!settings.softwareDecoder, false)
             mp.media = media
             media.release()
-            mp.play()
+            mp.vlcVout.setWindowSize(lastViewportW, lastViewportH)
+            mp.volume = if (isMuted) 0 else settings.audioBoostPercent
+            if (wasPlaying || currentPos == 0L) {
+                mp.play()
+            }
 
             val modeLabel = if (settings.softwareDecoder) "Software decoder (all formats)" else "Hardware decoder + auto fallback"
             Toast.makeText(this, modeLabel, Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
             Toast.makeText(this, R.string.playback_error, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                hasAudioFocus = false
+                resumeAfterFocusGain = false
+                mediaPlayer?.let { if (it.isPlaying) it.pause() }
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                resumeAfterFocusGain = mediaPlayer?.isPlaying == true
+                mediaPlayer?.let { if (it.isPlaying) it.pause() }
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                if (!isMuted) {
+                    mediaPlayer?.volume = (settings.audioBoostPercent * 0.25f).roundToInt().coerceAtLeast(10)
+                }
+            }
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                hasAudioFocus = true
+                if (!isMuted) {
+                    mediaPlayer?.volume = settings.audioBoostPercent
+                }
+                if (resumeAfterFocusGain) {
+                    resumeAfterFocusGain = false
+                    mediaPlayer?.play()
+                }
+            }
+        }
+    }
+
+    private fun requestAudioFocus() {
+        val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
+                .build()
+            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(attrs)
+                .setOnAudioFocusChangeListener(audioFocusListener)
+                .setWillPauseWhenDucked(false)
+                .build()
+            audioFocusRequest = req
+            audioManager.requestAudioFocus(req)
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.requestAudioFocus(
+                audioFocusListener,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN
+            )
+        }
+        hasAudioFocus = (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+    }
+
+    private fun abandonAudioFocus() {
+        if (!hasAudioFocus && audioFocusRequest == null) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+            audioFocusRequest = null
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.abandonAudioFocus(audioFocusListener)
+        }
+        hasAudioFocus = false
     }
 
     private fun updatePlaybackProgress() {
@@ -814,8 +942,10 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
         mainHandler.removeCallbacks(progressUpdateRunnable)
         mainHandler.removeCallbacks(hideControlsRunnable)
         mediaPlayer?.let { mp ->
-            val pos = mp.time.coerceAtLeast(0L)
-            prefs.saveRecentVideo(videoUriString, videoTitle, pos)
+            if (!hasEnded) {
+                val pos = mp.time.coerceAtLeast(0L)
+                prefs.saveRecentVideo(videoUriString, videoTitle, pos)
+            }
             if (mp.isPlaying) {
                 mp.pause()
             }
@@ -827,6 +957,7 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
 
     override fun onDestroy() {
         mainHandler.removeCallbacksAndMessages(null)
+        abandonAudioFocus()
         mediaPlayer?.let { mp ->
             try {
                 mp.stop()
@@ -841,6 +972,7 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
         mediaPlayer = null
         libVLC?.release()
         libVLC = null
+        binding.glSurfaceView.queueEvent { renderer.release() }
         try {
             contentPfd?.close()
         } catch (_: Exception) {

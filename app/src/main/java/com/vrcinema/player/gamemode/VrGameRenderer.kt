@@ -447,6 +447,31 @@ class VrGameRenderer(
         }
     }
 
+    /**
+     * Must be called on the GL thread (via GLSurfaceView.queueEvent) to free GPU resources.
+     */
+    fun release() {
+        deleteFbo()
+        try {
+            surfaceTexture?.setOnFrameAvailableListener(null)
+            surfaceTexture?.release()
+        } catch (_: Exception) {
+        }
+        surfaceTexture = null
+        if (oesTextureId != 0) {
+            GLES20.glDeleteTextures(1, intArrayOf(oesTextureId), 0)
+            oesTextureId = 0
+        }
+        if (screenProgram != 0) {
+            GLES20.glDeleteProgram(screenProgram)
+            screenProgram = 0
+        }
+        if (warpProgram != 0) {
+            GLES20.glDeleteProgram(warpProgram)
+            warpProgram = 0
+        }
+    }
+
     private fun createOesTexture(): Int {
         val textures = IntArray(1)
         GLES20.glGenTextures(1, textures, 0)

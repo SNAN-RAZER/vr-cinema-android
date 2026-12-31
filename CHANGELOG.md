@@ -2,6 +2,17 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [1.0.9] — 2026-12-31
+### Added
+- **Device-Aware HDR, Wide Color Gamut & High Refresh Rate (`DisplayAudioOptimizer.kt`)**: detects HDR10 / HDR10+ / HLG / Dolby Vision, Wide Color Gamut, and max display refresh rate (90Hz / 120Hz+) on AMOLED/HDR screens and automatically applies `COLOR_MODE_HDR` / `COLOR_MODE_WIDE_COLOR_GAMUT` and `preferredDisplayModeId`.
+- **Hi-Res Audio Support**: switched LibVLC audio output to `--aout=audiotrack` + **SoX high-precision resampler** (`--audio-resampler=soxr`), added USB DAC / wired / Bluetooth / Spatializer detection badge in Settings, **Auto HDR & Max Hz** toggle, **Hi-Res Audio (SoX)** toggle, and **Audio Gain / Boost (`50% – 200%`)** slider.
+- **Android Audio Focus**: cleanly pauses on phone calls, ducks on transient notifications, and resumes afterward.
+### Fixed
+- **GPU resource leak**: added `release()` to both `VrCinemaRenderer` and `VrGameRenderer` (queued on the GL thread in `onDestroy()`) to free `SurfaceTexture`, OES texture, FBO, renderbuffer, and shader programs.
+- **Resume-at-end bug**: `onPause()` no longer overwrites the saved `0L` restart timestamp after `EndReached`.
+- **Unmute / volume-swipe gain bug**: unmuting or swiping volume up now restores the user's `audioBoostPercent` instead of hardcoding `100%`.
+- **Decoder reload bug**: `reloadCurrentMediaWithDecoder()` now preserves paused state, reapplies `vlcVout.setWindowSize(...)`, and restores `audioBoostPercent`.
+
 ## [1.0.8] — 2026-12-31
 ### Added
 - **Isolated VR Game Mode (`com.vrcinema.player.gamemode`)** — separate PC game streaming feature leaving existing video playback (`VrPlayerActivity` / `VrCinemaRenderer`) completely untouched:

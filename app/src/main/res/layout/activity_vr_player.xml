@@ -279,6 +279,15 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
+                <TextView
+                    android:id="@+id/txtHardwareBadge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Detecting HDR, refresh rate &amp; audio…"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
                 <!-- Brightness -->
                 <TextView
                     android:id="@+id/txtBrightnessLabel"
@@ -379,6 +388,48 @@
                     android:text="Software Decoder (All Formats)"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp" />
+
+                <!-- Display & Hi-Res Audio -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Display &amp; Hi-Res Audio"
+                    android:textColor="@color/accent_cyan"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchAutoHdr"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Auto HDR / Wide Color &amp; Max Hz"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchHiResAudio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Hi-Res Audio (SoX Resampler)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/txtAudioBoostLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Audio Gain / Boost: 100%"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/seekAudioBoost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="150"
+                    android:progress="50" />
 
                 <!-- Gyro Calibration & Sensitivity -->
                 <TextView

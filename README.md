@@ -2,7 +2,7 @@
 
 An Android app for watching **any normal 2D video** inside a mobile-insert VR headset (Google Cardboard / universal phone VR box), powered by **LibVLC** (the same playback engine as VLC Media Player) and a custom **OpenGL ES 2.0** dual-eye cinema renderer.
 
-![Version](https://img.shields.io/badge/version-1.0.8-38bdf8)
+![Version](https://img.shields.io/badge/version-1.0.9-38bdf8)
 ![Min SDK](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-34d399)
 ![Engine](https://img.shields.io/badge/engine-LibVLC%203.6.5-f97316)
 
@@ -11,6 +11,8 @@ An Android app for watching **any normal 2D video** inside a mobile-insert VR he
 - **Play Any Format (LibVLC Engine)**
   - Supports virtually every video, audio, container, and stream format VLC plays: `MKV`, `AVI`, `MP4`, `MOV`, `WMV`, `FLV`, `WebM`, `TS`, `VOB`, `MPG`, `RMVB`, `3GP`, `OGV`, `AC3`, `EAC3`, `DTS`, `FLAC`, `AAC`, `Opus`, `MP3`, `Vorbis`, and more.
   - Smooth **4K (`3840×2160`)** playback with hardware acceleration (`--avcodec-hw=any`), zero per-frame matrix allocations, `GL_MAX_TEXTURE_SIZE` safety clamping, and multi-threaded FFmpeg software fallback (`--avcodec-threads=0`).
+  - **Auto HDR / Wide Color Gamut & High Refresh Rate** (`DisplayAudioOptimizer.kt`): automatically enables `COLOR_MODE_HDR` (HDR10 / HDR10+ / HLG / Dolby Vision), Wide Color Gamut, and your display's highest refresh rate (90Hz / 120Hz+) on AMOLED/HDR screens.
+  - **Hi-Res Audio Engine**: uses LibVLC's `audiotrack` output + **SoX high-precision resampler** (`--audio-resampler=soxr`), detects USB DAC / wired / Bluetooth / Spatial audio hardware, includes **Audio Gain / Boost (`50% – 200%`)**, and handles Android **Audio Focus** (pauses on calls, ducks on notifications).
   - **Software Decoder (All Formats)** toggle inside Settings to bypass buggy device hardware decoders (e.g. 10-bit HEVC, Hi10p H.264, Xvid/AVI, WMV, RMVB, VC-1) while resuming at the exact same timestamp.
   - Opens local files (`*/*` picker so mislabeled containers are never hidden), streams (`http://`, `https://`, `rtsp://`, `rtmp://`, `mms://`), and external intents (**Open with** / **Share**).
 - **Dual-Eye VR Cinema Rendering (OpenGL ES 2.0)**
@@ -45,7 +47,7 @@ An Android app for watching **any normal 2D video** inside a mobile-insert VR he
 - [Architecture & VR Math](docs/ARCHITECTURE.md) — Rendering pipeline, LibVLC binding, auto eye focus, and 6-DOF quaternion head tracking.
 - [VR Game Mode Guide](docs/GAME_MODE.md) — Apollo / Sunshine LAN discovery, Artemis bridge, native SBS 3D gaming, and low-latency streaming.
 - [Building & Signing Guide](docs/BUILDING_AND_SIGNING.md) — Prerequisites, Gradle builds, creating a release keystore, and installing via ADB.
-- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v1.0.8`.
+- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v1.0.9`.
 
 ## Automated Builds & Releases (GitHub Actions)
 

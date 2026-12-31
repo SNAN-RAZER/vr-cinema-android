@@ -10,6 +10,9 @@ data class VrSettings(
     val headTracking: Boolean = true,
     val showDivider: Boolean = true,
     val softwareDecoder: Boolean = false,
+    val hiResAudio: Boolean = true,
+    val autoHdrDisplay: Boolean = true,
+    val audioBoostPercent: Int = 100,  // 50 .. 200 (LibVLC gain)
     val screenSize: Float = 1.15f,     // 0.5f .. 2.0f
     val brightness: Float = 0.95f,     // 0.1f .. 1.0f
     val ipdOffset: Float = 0.0f,       // -0.25f .. 0.25f
@@ -39,6 +42,9 @@ class VrPreferences(context: Context) {
             headTracking = prefs.getBoolean(KEY_HEAD_TRACKING, true),
             showDivider = prefs.getBoolean(KEY_DIVIDER, true),
             softwareDecoder = prefs.getBoolean(KEY_SW_DECODER, false),
+            hiResAudio = prefs.getBoolean(KEY_HIRES_AUDIO, true),
+            autoHdrDisplay = prefs.getBoolean(KEY_AUTO_HDR, true),
+            audioBoostPercent = prefs.getInt(KEY_AUDIO_BOOST, 100).coerceIn(50, 200),
             screenSize = prefs.getFloat(KEY_SCREEN_SIZE, 1.15f).coerceIn(0.5f, 2.0f),
             brightness = prefs.getFloat(KEY_BRIGHTNESS, 0.95f).coerceIn(0.1f, 1.0f),
             ipdOffset = prefs.getFloat(KEY_IPD, 0.0f).coerceIn(-0.25f, 0.25f),
@@ -59,6 +65,9 @@ class VrPreferences(context: Context) {
             .putBoolean(KEY_HEAD_TRACKING, settings.headTracking)
             .putBoolean(KEY_DIVIDER, settings.showDivider)
             .putBoolean(KEY_SW_DECODER, settings.softwareDecoder)
+            .putBoolean(KEY_HIRES_AUDIO, settings.hiResAudio)
+            .putBoolean(KEY_AUTO_HDR, settings.autoHdrDisplay)
+            .putInt(KEY_AUDIO_BOOST, settings.audioBoostPercent)
             .putFloat(KEY_SCREEN_SIZE, settings.screenSize)
             .putFloat(KEY_BRIGHTNESS, settings.brightness)
             .putFloat(KEY_IPD, settings.ipdOffset)
@@ -128,6 +137,9 @@ class VrPreferences(context: Context) {
         private const val KEY_HEAD_TRACKING = "head_tracking"
         private const val KEY_DIVIDER = "show_divider"
         private const val KEY_SW_DECODER = "software_decoder"
+        private const val KEY_HIRES_AUDIO = "hires_audio"
+        private const val KEY_AUTO_HDR = "auto_hdr_display"
+        private const val KEY_AUDIO_BOOST = "audio_boost_percent"
         private const val KEY_SCREEN_SIZE = "screen_size"
         private const val KEY_BRIGHTNESS = "brightness"
         private const val KEY_IPD = "ipd_offset"
