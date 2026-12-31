@@ -2,6 +2,10 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [1.0.10] — 2026-12-31
+### Fixed
+- **Apollo (Windows) / Sunshine (Linux) connection bug in VR Game Mode**: tapping a discovered host no longer prefills a nonexistent `rtsp://<ip>:8554/game` URL. Both Apollo and Sunshine use the encrypted Moonlight/GameStream protocol (ports `47984/47989/48010`), so the host dialog now prioritizes **Connect with Artemis / Moonlight** (with pairing status & Web UI `:47990` shortcut), separates custom OBS/FFmpeg RTSP/SRT/UDP URLs clearly, and shows a clear diagnostic toast if a custom stream fails to connect.
+
 ## [1.0.9] — 2026-12-31
 ### Added
 - **Device-Aware HDR, Wide Color Gamut & High Refresh Rate (`DisplayAudioOptimizer.kt`)**: detects HDR10 / HDR10+ / HLG / Dolby Vision, Wide Color Gamut, and max display refresh rate (90Hz / 120Hz+) on AMOLED/HDR screens and automatically applies `COLOR_MODE_HDR` / `COLOR_MODE_WIDE_COLOR_GAMUT` and `preferredDisplayModeId`.

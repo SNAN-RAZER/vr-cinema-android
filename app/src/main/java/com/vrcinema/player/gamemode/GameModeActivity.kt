@@ -88,7 +88,7 @@ class GameModeActivity : AppCompatActivity() {
         binding.btnGameBack.setOnClickListener { finish() }
 
         binding.btnStartVrStream.setOnClickListener {
-            showStreamUrlDialog(prefs.getLastStreamUrl(), "PC VR Game Stream")
+            showStreamUrlDialog(prefs.getLastStreamUrl(), "Custom VR Stream")
         }
 
         binding.btnScanLan.setOnClickListener {
@@ -253,30 +253,41 @@ class GameModeActivity : AppCompatActivity() {
         val options = mutableListOf<String>()
         val client = installedClients.firstOrNull()
         options.add(
-            if (client != null) "Open in ${client.label} (copies IP)"
-            else "Get Artemis Client (GitHub)"
+            if (client != null) "Connect with ${client.label} (copies ${host.address})"
+            else "Install Artemis Client (required for Apollo/Sunshine)"
         )
-        options.add("Open VR Stream URL (built-in VR viewer)")
+        options.add("Open Apollo/Sunshine Web UI (PIN & setup: :47990)")
+        options.add("Open custom RTSP / SRT / UDP URL (OBS/FFmpeg)")
         options.add("Re-probe PC (/serverinfo)")
         options.add("Remove host")
 
+        val subtitle = when {
+            host.isOnline && host.isPaired -> "Online • Paired. Ready to stream in Artemis / Moonlight."
+            host.isOnline -> "Online • Not paired yet. Connect in Artemis and enter the 4-digit PIN in the Web UI (https://${host.address}:47990)."
+            else -> "Host offline or port ${host.httpPort} blocked by firewall."
+        }
+
         MaterialAlertDialogBuilder(this)
             .setTitle("${host.name} (${host.address})")
+            .setMessage(subtitle)
             .setItems(options.toTypedArray()) { _, which ->
                 when (which) {
                     0 -> {
                         if (client != null) {
                             GameStreamBridge.launchClient(this, client, host.address)
-                            Toast.makeText(this, "Copied ${host.address}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, "Copied ${host.address} — select host in ${client.label}", Toast.LENGTH_LONG).show()
                         } else {
                             GameStreamBridge.openExternalUrl(this, GameStreamBridge.ARTEMIS_RELEASES_URL)
                         }
                     }
                     1 -> {
-                        val defaultUrl = host.streamUrl.ifBlank { "rtsp://${host.address}:8554/game" }
-                        showStreamUrlDialog(defaultUrl, host.name)
+                        GameStreamBridge.openExternalUrl(this, "https://${host.address}:47990")
                     }
                     2 -> {
+                        // Never auto-fill a dead rtsp://<ip>:8554/game URL for Apollo/Sunshine hosts
+                        showStreamUrlDialog(host.streamUrl, host.name)
+                    }
+                    3 -> {
                         binding.txtScanStatus.text = "Probing ${host.address}:${host.httpPort}…"
                         discovery.probeHost(host.address, host.httpPort, host.name) { probed ->
                             val updated = probed.copy(streamUrl = host.streamUrl)
@@ -286,11 +297,11 @@ class GameModeActivity : AppCompatActivity() {
                             binding.txtScanStatus.text = if (updated.isOnline) {
                                 "${updated.name} is ONLINE"
                             } else {
-                                "${updated.name} is offline or port 47989 blocked"
+                                "${updated.name} is offline or port ${host.httpPort} blocked"
                             }
                         }
                     }
-                    3 -> {
+                    4 -> {
                         discoveredByAddress.remove(host.address)
                         prefs.removeHost(host.address)
                         renderHosts()
@@ -302,15 +313,15 @@ class GameModeActivity : AppCompatActivity() {
 
     private fun showStreamUrlDialog(prefill: String, title: String) {
         val input = EditText(this).apply {
-            hint = "rtsp://192.168.1.50:8554/game  (or srt:// / udp:// / http://)"
+            hint = "rtsp://PC_IP:8554/stream  (OBS / FFmpeg only)"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setText(prefill)
             setPadding(48, 32, 48, 24)
         }
 
         MaterialAlertDialogBuilder(this)
-            .setTitle("Open Low-Latency VR Stream")
-            .setMessage("Supported: rtsp://, srt://, udp://, tcp://, http://, https://")
+            .setTitle("Custom VR Stream URL (Not Apollo/Sunshine)")
+            .setMessage("Apollo (Windows) and Sunshine (Linux) use the encrypted Moonlight protocol and do NOT serve port 8554 — use Artemis/Moonlight for them.\n\nUse this built-in VR viewer for direct OBS/FFmpeg streams: rtsp://, srt://, udp://, tcp://, http://, https://")
             .setView(input)
             .setPositiveButton("Launch VR") { _, _ ->
                 val url = input.text?.toString()?.trim().orEmpty()

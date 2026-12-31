@@ -249,7 +249,7 @@ class VrGameStreamActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListe
                             binding.gameProgressBuffering.visibility = View.GONE
                             Toast.makeText(
                                 this@VrGameStreamActivity,
-                                "Could not connect to stream URL",
+                                "Cannot connect to $streamUrl — Apollo/Sunshine hosts require Artemis/Moonlight (not port 8554).",
                                 Toast.LENGTH_LONG
                             ).show()
                         }

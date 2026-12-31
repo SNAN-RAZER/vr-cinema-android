@@ -106,7 +106,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Play PC Stream Inside VR Headset"
+                    android:text="Custom VR Stream (OBS / FFmpeg)"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -115,7 +115,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Ultra-low-latency VR viewer for RTSP, SRT, UDP, TCP, or HTTP game streams from your PC (OBS, FFmpeg, Sunshine relay). Supports 2D and native SBS 3D."
+                    android:text="Built-in ultra-low-latency VR viewer for RTSP, SRT, UDP, TCP, or HTTP streams (supports 2D and native SBS 3D). For Apollo (Windows) &amp; Sunshine (Linux), use Launch Artemis below."
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -124,7 +124,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="12dp"
-                    android:text="Open Low-Latency VR Stream"
+                    android:text="Open Custom VR Stream URL"
                     android:textAllCaps="false"
                     android:textStyle="bold"
                     app:cornerRadius="14dp"
