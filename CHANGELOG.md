@@ -2,6 +2,10 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.0.1] — 2026-12-31
+### Fixed
+- **Play Protect sideload compatibility**: removed Artemis's unused `KeyboardAccessibilityService` (`BIND_ACCESSIBILITY_SERVICE`), stripped unused transitive permissions (`READ_PHONE_STATE`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `READ_EPG_DATA`, `WRITE_EPG_DATA`), and changed `PosterContentProvider` to `exported="false"`.
+
 ## [2.0.0] — 2026-12-31
 ### Added
 - **Built-in Artemis PC Game Streaming (`:artemis` library module)**: embedded `ClassicOldSong/moonlight-android` (`moonlight-noir` branch with `moonlight-common-c` & `enet` submodules) directly inside VR Cinema. No separate app required — tap **VR Game Mode → Open Artemis PC Gaming** (or any discovered Apollo/Sunshine host) to launch native pairing, PIN, encrypted RTSP, 120Hz, HDR, virtual display, and controller streaming right inside this APK.

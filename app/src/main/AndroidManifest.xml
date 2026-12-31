@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!-- Strip unnecessary / Play-Protect-flagged permissions injected by dependencies & Artemis TV/keyboard extras -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" tools:node="remove" />
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" tools:node="remove" />
 
     <!-- Allows detecting installed Artemis / Moonlight PC game streaming clients (Android 11+) -->
     <queries>
@@ -32,6 +40,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.VRCinema"
         android:usesCleartextTraffic="true">
+
+        <!-- Remove optional AccessibilityService (major Play Protect block trigger for sideloaded APKs) -->
+        <service
+            android:name="com.limelight.KeyboardAccessibilityService"
+            tools:node="remove" />
+
+        <!-- Keep PosterContentProvider unexported on phones -->
+        <provider
+            android:name="com.limelight.PosterContentProvider"
+            android:authorities="poster.${applicationId}"
+            android:exported="false"
+            tools:replace="android:exported" />
 
         <activity
             android:name=".MainActivity"
