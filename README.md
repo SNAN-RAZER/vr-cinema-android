@@ -1,0 +1,65 @@
+# VR Cinema (Android)
+
+An Android app for watching **any normal 2D video** inside a mobile-insert VR headset (Google Cardboard / universal phone VR box), powered by **LibVLC** (the same playback engine as VLC Media Player) and a custom **OpenGL ES 2.0** dual-eye cinema renderer.
+
+![Version](https://img.shields.io/badge/version-1.0.6-38bdf8)
+![Min SDK](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-34d399)
+![Engine](https://img.shields.io/badge/engine-LibVLC%203.6.5-f97316)
+
+## Features
+
+- **Play Any Format (LibVLC Engine)**
+  - Supports virtually every video, audio, container, and stream format VLC plays: `MKV`, `AVI`, `MP4`, `MOV`, `WMV`, `FLV`, `WebM`, `TS`, `VOB`, `MPG`, `RMVB`, `3GP`, `OGV`, `AC3`, `EAC3`, `DTS`, `FLAC`, `AAC`, `Opus`, `MP3`, `Vorbis`, and more.
+  - Smooth **4K (`3840×2160`)** playback with hardware acceleration (`--avcodec-hw=any`), zero per-frame matrix allocations, `GL_MAX_TEXTURE_SIZE` safety clamping, and multi-threaded FFmpeg software fallback (`--avcodec-threads=0`).
+  - **Software Decoder (All Formats)** toggle inside Settings to bypass buggy device hardware decoders (e.g. 10-bit HEVC, Hi10p H.264, Xvid/AVI, WMV, RMVB, VC-1) while resuming at the exact same timestamp.
+  - Opens local files (`*/*` picker so mislabeled containers are never hidden), streams (`http://`, `https://`, `rtsp://`, `rtmp://`, `mms://`), and external intents (**Open with** / **Share**).
+- **Dual-Eye VR Cinema Rendering (OpenGL ES 2.0)**
+  - Side-by-side stereo split with optional center nose-bridge divider and instant **VR Split / 2D Preview** toggle.
+  - **Flat** and **Curved IMAX** virtual cinema screen geometry with automatic aspect-ratio and SAR correction.
+  - Adjustable **Screen Size (`50% – 200%`, default `115%`)** with **automatic eye-focus convergence** (`1 / sqrt(screenSize)`) and focal-distance scaling (`2.2m – 3.7m`) so larger screens stay comfortable on your eyes.
+  - Adjustable **Eye Separation (IPD)** and **Barrel Lens Distortion (`0% – 60%`)** via a 2-pass offscreen FBO warp shader (with automatic direct-draw fallback if an FBO is incomplete).
+  - Pure `#000000` OLED black surround to eliminate light bleed inside the headset.
+- **Smooth, Gimbal-Free Head Tracking & Calibration**
+  - Uses `TYPE_GAME_ROTATION_VECTOR` (with `TYPE_ROTATION_VECTOR` fallback), correctly remapped for `ROTATION_90` / `ROTATION_270` landscape headset orientations and parsed from Android's **row-major** matrix format.
+  - Pure unit-quaternion NLERP smoothing, axis-angle sensitivity scaling (`50% – 150%`), optional axis inversion, and **Calibrate Gyro (Keep Still)** drift-bias cancellation.
+  - **Double-tap anywhere** (with haptic feedback) or tap **Recenter** to align the screen straight ahead in any posture (sitting, standing, or lying down).
+  - Toggle **Gyro ON/OFF** anytime to lock the screen fixed in front of your eyes.
+- **Headset-Ready Controls & Brightness**
+  - Dedicated **Screen Brightness (`10% – 100%`, default `95%`)** slider overriding auto-brightness so videos never dim inside a dark VR box.
+  - Immersive sticky landscape mode with `FLAG_KEEP_SCREEN_ON`, single-tap auto-hiding controls, ±10s seek, scrub bar, mute, and persistent **Recent Videos** with resume timestamps.
+
+## Controls Quick Reference
+
+| Action | Gesture / Button |
+| --- | --- |
+| Show / hide controls | Single-tap anywhere |
+| Recenter screen | **Double-tap** anywhere or tap Recenter icon |
+| Toggle VR Split / 2D Preview | Top bar toggle button |
+| Switch Gyro ON / OFF | `Gyro ON/OFF` badge or Settings switch |
+| Adjust brightness, size, IPD, distortion, decoder, calibration | Gear (Settings) icon |
+
+## Documentation
+
+- [Architecture & VR Math](docs/ARCHITECTURE.md) — Rendering pipeline, LibVLC binding, auto eye focus, and 6-DOF quaternion head tracking.
+- [Building & Signing Guide](docs/BUILDING_AND_SIGNING.md) — Prerequisites, Gradle builds, creating a release keystore, and installing via ADB.
+- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v1.0.6`.
+
+## Quick Start
+
+```bash
+git clone <your-repo-url>
+cd vr-video-player
+./gradlew assembleRelease
+```
+
+Install onto a connected Android device with USB debugging enabled:
+
+```bash
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+See [docs/BUILDING_AND_SIGNING.md](docs/BUILDING_AND_SIGNING.md) for setting up `local.properties` and your own `keystore.properties` (signing keys and generated APKs are excluded via `.gitignore`).
+
+## License
+
+Add your preferred license (e.g. MIT or GPL-3.0). Note that `org.videolan.android:libvlc-all` is licensed under LGPLv2.1+.

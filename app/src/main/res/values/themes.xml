@@ -1,0 +1,20 @@
+<resources>
+    <style name="Theme.VRCinema" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent_cyan</item>
+        <item name="colorOnPrimary">#04131E</item>
+        <item name="colorSecondary">@color/accent_indigo</item>
+        <item name="android:colorBackground">@color/bg_dark</item>
+        <item name="colorSurface">@color/surface_card</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:statusBarColor">@color/bg_dark</item>
+        <item name="android:navigationBarColor">@color/bg_dark</item>
+    </style>
+
+    <style name="Theme.VRCinema.Fullscreen" parent="Theme.VRCinema">
+        <item name="android:colorBackground">@color/bg_oled</item>
+        <item name="android:windowBackground">@color/bg_oled</item>
+        <item name="android:statusBarColor">@color/bg_oled</item>
+        <item name="android:navigationBarColor">@color/bg_oled</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

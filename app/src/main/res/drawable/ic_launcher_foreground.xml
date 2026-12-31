@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Headset outline -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M25,38h58c5.5,0 10,4.5 10,10v16c0,5.5 -4.5,10 -10,10H67l-7,-9h-12l-7,9H25c-5.5,0 -10,-4.5 -10,-10V48c0,-5.5 4.5,-10 10,-10z"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="4.5"
+        android:strokeLineJoin="round" />
+    <!-- Left lens -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M36,55m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+    <!-- Right lens -->
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="M72,55m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+    <!-- Play icon in left lens -->
+    <path
+        android:fillColor="#04131E"
+        android:pathData="M33.5,50.5l7,4.5l-7,4.5z" />
+    <!-- Play icon in right lens -->
+    <path
+        android:fillColor="#04131E"
+        android:pathData="M69.5,50.5l7,4.5l-7,4.5z" />
+</vector>

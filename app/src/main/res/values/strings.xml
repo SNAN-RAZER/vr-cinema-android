@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">VR Cinema</string>
+    <string name="tagline">Watch any normal video inside your phone VR headset</string>
+    <string name="open_video">Open Video File</string>
+    <string name="open_url">Play Video URL</string>
+    <string name="recent_videos">Recent Videos</string>
+    <string name="no_recent">No videos opened yet. Powered by VLC engine — plays MKV, AVI, MP4, WMV, FLV, WebM, TS, MOV, and more.</string>
+    <string name="how_to_use">Quick Guide</string>
+    <string name="guide_text">1. Tap Open Video File or paste a direct URL.\n2. Tune screen size, curve, IPD &amp; lens distortion.\n3. Insert your phone horizontally into your VR headset.\n4. Tap Recenter anytime to bring the screen straight ahead.</string>
+    <string name="vr_mode">VR Split</string>
+    <string name="flat_mode">2D Preview</string>
+    <string name="head_tracking">Head Tracking</string>
+    <string name="recenter">Recenter</string>
+    <string name="settings">Settings</string>
+    <string name="screen_size">Screen Size</string>
+    <string name="ipd_offset">Eye Separation (IPD)</string>
+    <string name="lens_distortion">Lens Distortion</string>
+    <string name="curved_screen">Curved IMAX Screen</string>
+    <string name="center_divider">Center Divider Line</string>
+    <string name="reset_defaults">Reset Defaults</string>
+    <string name="enter_url_title">Play Video Stream URL</string>
+    <string name="enter_url_hint">https://example.com/video.mp4</string>
+    <string name="play">Play</string>
+    <string name="cancel">Cancel</string>
+    <string name="invalid_url">Please enter a valid http://, https://, rtsp://, rtmp://, or mms:// URL</string>
+    <string name="clear_history">Clear</string>
+    <string name="playback_error">Could not play this video</string>
+</resources>
