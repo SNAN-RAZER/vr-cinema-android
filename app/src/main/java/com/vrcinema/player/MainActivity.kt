@@ -64,6 +64,10 @@ class MainActivity : AppCompatActivity() {
             showUrlDialog()
         }
 
+        binding.cardGameMode.setOnClickListener {
+            startActivity(Intent(this, com.vrcinema.player.gamemode.GameModeActivity::class.java))
+        }
+
         binding.btnClearHistory.setOnClickListener {
             prefs.clearRecentVideos()
             renderRecentVideos()

@@ -2,7 +2,7 @@
 
 An Android app for watching **any normal 2D video** inside a mobile-insert VR headset (Google Cardboard / universal phone VR box), powered by **LibVLC** (the same playback engine as VLC Media Player) and a custom **OpenGL ES 2.0** dual-eye cinema renderer.
 
-![Version](https://img.shields.io/badge/version-1.0.7-38bdf8)
+![Version](https://img.shields.io/badge/version-1.0.8-38bdf8)
 ![Min SDK](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-34d399)
 ![Engine](https://img.shields.io/badge/engine-LibVLC%203.6.5-f97316)
 
@@ -43,8 +43,9 @@ An Android app for watching **any normal 2D video** inside a mobile-insert VR he
 ## Documentation
 
 - [Architecture & VR Math](docs/ARCHITECTURE.md) — Rendering pipeline, LibVLC binding, auto eye focus, and 6-DOF quaternion head tracking.
+- [VR Game Mode Guide](docs/GAME_MODE.md) — Apollo / Sunshine LAN discovery, Artemis bridge, native SBS 3D gaming, and low-latency streaming.
 - [Building & Signing Guide](docs/BUILDING_AND_SIGNING.md) — Prerequisites, Gradle builds, creating a release keystore, and installing via ADB.
-- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v1.0.7`.
+- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v1.0.8`.
 
 ## Automated Builds & Releases (GitHub Actions)
 

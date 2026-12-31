@@ -2,6 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!-- Allows detecting installed Artemis / Moonlight PC game streaming clients (Android 11+) -->
+    <queries>
+        <package android:name="com.limelight.noir" />
+        <package android:name="com.limelight.root.noir" />
+        <package android:name="com.limelight.noirdebug" />
+        <package android:name="com.limelight" />
+        <package android:name="com.limelight.root" />
+    </queries>
 
     <uses-feature
         android:glEsVersion="0x00020000"
@@ -30,6 +41,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".gamemode.GameModeActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".gamemode.VrGameStreamActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.VRCinema.Fullscreen" />
 
         <activity
             android:name=".VrPlayerActivity"

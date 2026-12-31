@@ -2,6 +2,15 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [1.0.8] — 2026-12-31
+### Added
+- **Isolated VR Game Mode (`com.vrcinema.player.gamemode`)** — separate PC game streaming feature leaving existing video playback (`VrPlayerActivity` / `VrCinemaRenderer`) completely untouched:
+  - **Apollo / Sunshine LAN Discovery** (`_nvstream._tcp.` via `NsdManager`) + live HTTP `/serverinfo` probing (port `47989`).
+  - **Low-Latency VR Game Stream Viewer** (`VrGameStreamActivity` + `VrGameRenderer`): 40ms LibVLC live cache profile, `rtsp/srt/udp/tcp/http` streams, **2D VR** and **Native SBS 3D** (ReShade SuperDepth3D) modes, curved IMAX toggle, shared `HeadTracker` (double-tap recenter), and left/right swipe Brightness/Volume HUD.
+  - **Apollo & Artemis Bridge**: detects installed Artemis (`com.limelight.noir`) / Moonlight clients, copies host IP on one-tap launch, and links to official open-source GitHub releases.
+  - **Live Gamepad Detection** (`SOURCE_GAMEPAD` / `SOURCE_JOYSTICK`) in Game Mode hub and HUD.
+- Added [docs/GAME_MODE.md](docs/GAME_MODE.md).
+
 ## [1.0.7] — 2026-12-31
 ### Added
 - **Left-side / Right-side vertical swipe gestures** with an auto-hiding HUD pill:
