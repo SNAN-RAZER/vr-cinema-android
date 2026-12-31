@@ -67,6 +67,8 @@ class HeadTracker(context: Context) : SensorEventListener {
 
     private var lastSampleNs = 0L
     private var sessionStartNs = 0L
+    private var lastDisplayRotation = -1
+    private var settlingSamples = 0
 
     @Volatile
     private var hasReference = false
@@ -91,6 +93,8 @@ class HeadTracker(context: Context) : SensorEventListener {
         isStarted = true
         hasReference = false
         hasSample = false
+        lastDisplayRotation = -1
+        settlingSamples = 0
         lastSampleNs = 0L
         sessionStartNs = 0L
         sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME)
@@ -198,22 +202,51 @@ class HeadTracker(context: Context) : SensorEventListener {
         var calRoll = 0f
 
         synchronized(lock) {
+            // Auto-reset reference whenever display orientation changes (e.g. ROTATION_90 <-> ROTATION_270)
+            if (lastDisplayRotation != rotation) {
+                lastDisplayRotation = rotation
+                hasReference = false
+                settlingSamples = 0
+            }
+
+            val dtSec = if (lastSampleNs > 0L && event.timestamp > lastSampleNs) {
+                ((event.timestamp - lastSampleNs) / 1_000_000_000.0).toFloat().coerceIn(0.001f, 0.1f)
+            } else {
+                0.02f
+            }
+
             currentQ = q
             lastSampleNs = event.timestamp
             hasSample = true
 
             if (!hasReference) {
+                settlingSamples++
+                if (settlingSamples < 4 && !isCalibrating) {
+                    return
+                }
                 refQ = quatConjugate(q)
                 smoothedQ = floatArrayOf(1f, 0f, 0f, 0f)
                 sessionStartNs = event.timestamp
                 hasReference = true
+                return
             }
 
             // relative = ref^-1 * current
             val targetRel = quatNormalize(quatMultiply(refQ, q))
 
-            // Smooth unit quaternion via shortest-arc NLERP (no matrix skew or scale distortion)
-            smoothedQ = quatNlerp(smoothedQ, targetRel, 0.22f)
+            // Adaptive dt-normalized smoothing: suppresses micro-jitter on static gaze, instant on real turns
+            val dot = kotlin.math.abs(
+                smoothedQ[0] * targetRel[0] + smoothedQ[1] * targetRel[1] +
+                    smoothedQ[2] * targetRel[2] + smoothedQ[3] * targetRel[3]
+            ).coerceIn(0f, 1f)
+            val angleDeg = Math.toDegrees(2.0 * kotlin.math.acos(dot.toDouble())).toFloat()
+            val rate = when {
+                angleDeg < 0.18f -> 6.0f
+                angleDeg < 0.8f -> 14.0f
+                else -> 24.0f
+            }
+            val alpha = 1.0f - kotlin.math.exp((-dtSec * rate).toDouble()).toFloat()
+            smoothedQ = quatNlerp(smoothedQ, targetRel, alpha)
 
             if (isCalibrating) {
                 val euler = quatToEuler(targetRel)

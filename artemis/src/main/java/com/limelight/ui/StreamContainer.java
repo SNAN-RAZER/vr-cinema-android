@@ -4,7 +4,10 @@ import android.content.Context;
 import android.graphics.PixelFormat;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
+import android.view.GestureDetector;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -12,6 +15,7 @@ import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import com.limelight.Game;
 import com.limelight.LimeLog;
@@ -45,6 +49,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
     private PreferenceConfiguration prefConfig;
     private Stereo3DRenderer mStereoRenderer;
     private VrHeadsetRenderer mVrRenderer;
+    private GestureDetector mVrDoubleTapDetector;
 
     private SurfaceView mSurfaceView;
     private Surface mCurrentSurface;
@@ -87,6 +92,17 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         addView(mSurfaceView, childParams);
 
         if (renderMode == StreamMode.MODE_VR_HEADSET) {
+            mVrDoubleTapDetector = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
+                @Override
+                public boolean onDoubleTap(MotionEvent e) {
+                    if (mVrRenderer != null) {
+                        mVrRenderer.recenter();
+                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                        Toast.makeText(getContext(), "VR screen recentered", Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                }
+            });
             GLSurfaceView glSurfaceView = new GLSurfaceView(context);
             glSurfaceView.setEGLContextClientVersion(2);
             glSurfaceView.setPreserveEGLContextOnPause(true);
@@ -162,6 +178,14 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         int childWidthMeasureSpec = MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY);
         int childHeightMeasureSpec = MeasureSpec.makeMeasureSpec(measuredHeight, MeasureSpec.EXACTLY);
         measureChildren(childWidthMeasureSpec, childHeightMeasureSpec);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (mVrDoubleTapDetector != null) {
+            mVrDoubleTapDetector.onTouchEvent(ev);
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     public void setInputCallbacks(InputCallbacks callbacks) {

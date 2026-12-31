@@ -419,20 +419,29 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 prefConfig.videoScaleMode = PreferenceConfiguration.ScaleMode.STRETCH;
             }
 
-            if (prefConfig.autoOrientation) {
-                currentOrientation = getResources().getConfiguration().orientation;
-            } else {
+            if (prefConfig.renderMode == 3) {
+                // Always force landscape for VR Headset mode so gyro starts level before inserting into headset
                 currentOrientation = Configuration.ORIENTATION_LANDSCAPE;
+                shouldInvertDecoderResolution = false;
+                displayWidth = prefConfig.width;
+                displayHeight = prefConfig.height;
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            } else {
+                if (prefConfig.autoOrientation) {
+                    currentOrientation = getResources().getConfiguration().orientation;
+                } else {
+                    currentOrientation = Configuration.ORIENTATION_LANDSCAPE;
+                }
+
+                boolean portraitMode = currentOrientation == Configuration.ORIENTATION_PORTRAIT;
+                shouldInvertDecoderResolution = portraitMode && prefConfig.autoInvertVideoResolution;
+
+                displayWidth = shouldInvertDecoderResolution ? prefConfig.height : prefConfig.width;
+                displayHeight = shouldInvertDecoderResolution ? prefConfig.width : prefConfig.height;
+
+                // Enter landscape unless we're on a square screen
+                setPreferredOrientationForActivity();
             }
-
-            boolean portraitMode = currentOrientation == Configuration.ORIENTATION_PORTRAIT;
-            shouldInvertDecoderResolution = portraitMode && prefConfig.autoInvertVideoResolution;
-
-            displayWidth = shouldInvertDecoderResolution ? prefConfig.height : prefConfig.width;
-            displayHeight = shouldInvertDecoderResolution ? prefConfig.width : prefConfig.height;
-
-            // Enter landscape unless we're on a square screen
-            setPreferredOrientationForActivity();
         }
 
 
@@ -1142,6 +1151,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void setPreferredOrientationForActivity() {
+        if (prefConfig.renderMode == 3) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            return;
+        }
         Display display = getActiveDisplay(Game.this, prefConfig);
 
         // For semi-square displays, we use more complex logic to determine which orientation to use (if any)

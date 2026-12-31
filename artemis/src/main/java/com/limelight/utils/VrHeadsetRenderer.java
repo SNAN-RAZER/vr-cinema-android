@@ -130,12 +130,14 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
     private float[] smoothedQ = new float[]{1f, 0f, 0f, 0f};
     private boolean hasReference = false;
     private boolean hasSample = false;
+    private int lastDisplayRotation = -1;
+    private int settlingSamples = 0;
     private long lastSampleNs = 0L;
     private long sessionStartNs = 0L;
     private boolean sensorStarted = false;
 
     public VrHeadsetRenderer(Context context, Stereo3DRenderer.OnSurfaceReadyListener listener) {
-        this.context = context.getApplicationContext();
+        this.context = context;
         this.onSurfaceReadyListener = listener;
         this.vrPrefs = this.context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         this.sensorManager = (SensorManager) this.context.getSystemService(Context.SENSOR_SERVICE);
@@ -214,6 +216,10 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
         synchronized (sensorLock) {
             hasReference = false;
             hasSample = false;
+            lastDisplayRotation = -1;
+            settlingSamples = 0;
+            lastSampleNs = 0L;
+            sessionStartNs = 0L;
         }
         sensorManager.registerListener(this, rotationSensor, SensorManager.SENSOR_DELAY_GAME);
     }
@@ -600,17 +606,44 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
         float[] q = matrixToQuatRowMajor(remappedMatrix);
 
         synchronized (sensorLock) {
+            // If display rotated (e.g. portrait -> landscape or ROTATION_90 <-> ROTATION_270),
+            // reset the reference pose and settle so no 90/180-degree tilt ever occurs.
+            if (lastDisplayRotation != rotation) {
+                lastDisplayRotation = rotation;
+                hasReference = false;
+                settlingSamples = 0;
+            }
+
+            float dtSec = (lastSampleNs > 0L && event.timestamp > lastSampleNs)
+                    ? clamp((float) ((event.timestamp - lastSampleNs) / 1_000_000_000.0), 0.001f, 0.1f)
+                    : 0.02f;
+
             currentQ = q;
             lastSampleNs = event.timestamp;
             hasSample = true;
+
             if (!hasReference) {
+                settlingSamples++;
+                if (settlingSamples < 4) {
+                    // Let initial noisy samples settle before locking horizon
+                    return;
+                }
                 refQ = quatConjugate(q);
                 smoothedQ = new float[]{1f, 0f, 0f, 0f};
                 sessionStartNs = event.timestamp;
                 hasReference = true;
+                return;
             }
+
             float[] rel = quatNormalize(quatMultiply(refQ, q));
-            smoothedQ = quatNlerp(smoothedQ, rel, 0.22f);
+            // Adaptive dt-normalized smoothing: steady on tiny jitter (<0.15 deg), instant on real turns
+            float dot = Math.min(1f, Math.abs(
+                    smoothedQ[0] * rel[0] + smoothedQ[1] * rel[1] +
+                    smoothedQ[2] * rel[2] + smoothedQ[3] * rel[3]));
+            float angleDeg = (float) Math.toDegrees(2.0 * Math.acos(dot));
+            float rate = angleDeg < 0.18f ? 6.0f : (angleDeg < 0.8f ? 14.0f : 24.0f);
+            float alpha = 1.0f - (float) Math.exp(-dtSec * rate);
+            smoothedQ = quatNlerp(smoothedQ, rel, alpha);
         }
     }
 
@@ -653,6 +686,13 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
     @SuppressWarnings("deprecation")
     private int getDisplayRotation() {
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                try {
+                    Display d = context.getDisplay();
+                    if (d != null) return d.getRotation();
+                } catch (UnsupportedOperationException ignored) {
+                }
+            }
             if (windowManager == null) return Surface.ROTATION_90;
             Display d = windowManager.getDefaultDisplay();
             return d != null ? d.getRotation() : Surface.ROTATION_90;

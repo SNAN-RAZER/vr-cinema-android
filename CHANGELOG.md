@@ -2,6 +2,16 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.2.0] — 2026-12-31
+### Fixed & Improved
+- **Forced landscape launch in VR Headset mode (`Game.java`)**: Artemis's `Game` activity now locks to `SCREEN_ORIENTATION_SENSOR_LANDSCAPE` when `renderMode == 3` (`MODE_VR_HEADSET`), preventing portrait-to-landscape 90° tilt bugs when inserting the phone into a headset.
+- **Double-tap to recenter inside Artemis VR mode (`StreamContainer.java`)**: double-tap anywhere (with haptic feedback + toast) to recenter the VR screen without blocking mouse/controller input.
+- **Upgraded head tracking in both `VrHeadsetRenderer.java` and `HeadTracker.kt`**:
+  - Tracks `lastDisplayRotation` and automatically resets/settles the horizon when rotating from portrait → landscape or flipping `ROTATION_90` ↔ `ROTATION_270`.
+  - Waits 4 settling samples before locking the initial reference pose to avoid noisy startup tilt.
+  - Replaced fixed `0.22` lerp with **adaptive `dt`-normalized exponential smoothing** (steady on micro-jitter `< 0.18°`, snappy on real head turns across 50Hz/100Hz/200Hz phones).
+  - Prefers API 30+ `context.getDisplay()` (keeping `Activity` context safely instead of `ApplicationContext`) with safe fallback.
+
 ## [2.1.0] — 2026-12-31
 ### Added
 - **True Dual-Eye VR Headset Split Mode inside Built-In Artemis (`VrHeadsetRenderer.java` + `StreamContainer.MODE_VR_HEADSET`)**:
