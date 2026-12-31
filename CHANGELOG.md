@@ -12,6 +12,9 @@ All notable changes to **VR Cinema** are documented in this file.
 - **Resume-at-end bug**: `onPause()` no longer overwrites the saved `0L` restart timestamp after `EndReached`.
 - **Unmute / volume-swipe gain bug**: unmuting or swiping volume up now restores the user's `audioBoostPercent` instead of hardcoding `100%`.
 - **Decoder reload bug**: `reloadCurrentMediaWithDecoder()` now preserves paused state, reapplies `vlcVout.setWindowSize(...)`, and restores `audioBoostPercent`.
+- **GitHub Actions CI fix**: replaced `android-actions/setup-android@v3` (which failed requesting the removed `tools` package) with direct `sdkmanager` setup on the runner's pre-installed Android SDK.
+### Legal
+- Added **MIT License** (`LICENSE`, Copyright © 2026 SNAN-RAZER) and third-party license notices in `README.md`.
 
 ## [1.0.8] — 2026-12-31
 ### Added

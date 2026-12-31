@@ -4,11 +4,19 @@
 
 ```text
 app/src/main/java/com/vrcinema/player/
-├── MainActivity.kt        # Library home screen, file picker (*/*), URL dialog, defaults
-├── VrPlayerActivity.kt    # Fullscreen VR player, LibVLC lifecycle, gestures & settings UI
-├── VrCinemaRenderer.kt    # 2-pass OpenGL ES 2.0 stereo cinema & barrel-distortion renderer
-├── HeadTracker.kt         # Row-major quaternion 6-DOF tracker & drift calibration
-└── VrPreferences.kt       # SharedPreferences persistence for VR settings & recent videos
+├── MainActivity.kt          # Library home screen, file picker (*/*), URL dialog, Game Mode card
+├── VrPlayerActivity.kt      # Fullscreen VR player, LibVLC lifecycle, Audio Focus, gestures & UI
+├── VrCinemaRenderer.kt      # 2-pass OpenGL ES 2.0 stereo cinema, barrel distortion & release()
+├── HeadTracker.kt           # Row-major quaternion 6-DOF tracker & drift calibration
+├── DisplayAudioOptimizer.kt # HDR/WCG, max refresh rate (90/120Hz+), DAC & Spatializer detection
+├── VrPreferences.kt         # SharedPreferences persistence for VR settings & recent videos
+└── gamemode/                # Isolated PC game streaming module (see docs/GAME_MODE.md)
+    ├── GameModeActivity.kt
+    ├── VrGameStreamActivity.kt
+    ├── VrGameRenderer.kt
+    ├── ApolloHostDiscovery.kt
+    ├── GameStreamBridge.kt
+    └── GameModePrefs.kt
 ```
 
 ## Playback Pipeline
@@ -27,7 +35,8 @@ flowchart LR
 - **`content://` URIs**: Opened via `contentResolver.openFileDescriptor(uri, "r")` and passed as `Media(vlc, pfd.fileDescriptor)` so Android Storage Access Framework files play reliably across all container types.
 - **Direct `SurfaceTexture` output**: Bound via `vout.setVideoSurface(surfaceTexture)` followed by `vout.attachViews(this)` and `vout.setWindowSize(viewW, viewH)` on both initial attach and `onSurfaceChanged`.
 - **Aspect Ratio**: `IVLCVout.OnNewVideoLayoutListener` computes SAR-adjusted width (`visibleWidth * sarNum / sarDen`) and updates `VrCinemaRenderer.setVideoSize(...)`.
-- **4K Clarity & Stability**: `SurfaceTexture.setDefaultBufferSize` preserves full decoded resolution (e.g. `3840×2160`), clamping only if a video exceeds the GPU's `GL_MAX_TEXTURE_SIZE`.
+- **4K Clarity & Stability**: `SurfaceTexture.setDefaultBufferSize` preserves full decoded resolution (e.g. `3840×2160`), clamping only if a video exceeds the GPU's `GL_MAX_TEXTURE_SIZE`. Pre-allocated matrices avoid per-frame GC stalls, and `release()` frees all GL textures, FBOs, and shader programs in `onDestroy()`.
+- **Display & Hi-Res Audio (`DisplayAudioOptimizer.kt`)**: Automatically enables `COLOR_MODE_HDR` (HDR10 / HDR10+ / HLG / Dolby Vision) or `COLOR_MODE_WIDE_COLOR_GAMUT` and the highest physical refresh rate (90Hz / 120Hz+) when supported. Uses LibVLC `--aout=audiotrack` + `--audio-resampler=soxr`, detects USB DAC / wired / Bluetooth / Spatializer hardware, supports `50% – 200%` audio gain boost, and manages Android `AudioFocus`.
 
 ## Stereo & Auto Eye-Focus Math
 

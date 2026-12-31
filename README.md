@@ -59,9 +59,11 @@ To sign CI releases with your own keystore, add these optional repository secret
 
 ## Quick Start
 
+Download the latest pre-built APK from **[GitHub Releases (v1.0.9)](https://github.com/SNAN-RAZER/vr-cinema-android/releases/tag/v1.0.9)**, or build from source:
+
 ```bash
-git clone <your-repo-url>
-cd vr-video-player
+git clone https://github.com/SNAN-RAZER/vr-cinema-android.git
+cd vr-cinema-android
 ./gradlew assembleRelease
 ```
 

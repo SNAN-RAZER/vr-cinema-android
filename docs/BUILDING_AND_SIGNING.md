@@ -68,3 +68,13 @@ Output: `app/build/outputs/apk/release/app-release.apk`
 
 ## Publishing Release APKs on GitHub
 Because the universal APK bundles LibVLC native libraries for all CPU architectures (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`), it is ~195 MB and should be attached to a **GitHub Release** (or split per ABI), not committed directly to git history.
+
+### GitHub Actions CI/CD (`.github/workflows/build-release.yml`)
+- Runs automatically on pushes to `main`, pushes of `v*` tags, and manual `workflow_dispatch`.
+- Uses the runner's pre-installed Android SDK directly via `sdkmanager` (accepts licenses and installs `platform-tools`, `platforms;android-35`, and `build-tools;35.0.0`) — avoiding the deprecated `android-actions/setup-android@v3` legacy `tools` package error.
+- Optional repository secrets under **Settings → Secrets and variables → Actions** for custom release signing:
+  - `KEYSTORE_BASE64` (`base64 -w0 vr-cinema-release.jks`)
+  - `KEYSTORE_PASSWORD`
+  - `KEY_ALIAS`
+  - `KEY_PASSWORD`
+- Without those secrets, CI signs the release APK with the fallback debug key so every uploaded artifact and GitHub Release APK stays installable immediately.
