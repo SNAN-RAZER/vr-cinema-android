@@ -2,7 +2,7 @@
 
 An Android app for watching **any normal 2D video** inside a mobile-insert VR headset (Google Cardboard / universal phone VR box), powered by **LibVLC** (the same playback engine as VLC Media Player) and a custom **OpenGL ES 2.0** dual-eye cinema renderer.
 
-![Version](https://img.shields.io/badge/version-1.0.6-38bdf8)
+![Version](https://img.shields.io/badge/version-1.0.7-38bdf8)
 ![Min SDK](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-34d399)
 ![Engine](https://img.shields.io/badge/engine-LibVLC%203.6.5-f97316)
 
@@ -34,6 +34,8 @@ An Android app for watching **any normal 2D video** inside a mobile-insert VR he
 | --- | --- |
 | Show / hide controls | Single-tap anywhere |
 | Recenter screen | **Double-tap** anywhere or tap Recenter icon |
+| Adjust **Brightness** (`10%–100%`) | Swipe **up / down on LEFT side** |
+| Adjust **Volume** (`0%–100%`) | Swipe **up / down on RIGHT side** |
 | Toggle VR Split / 2D Preview | Top bar toggle button |
 | Switch Gyro ON / OFF | `Gyro ON/OFF` badge or Settings switch |
 | Adjust brightness, size, IPD, distortion, decoder, calibration | Gear (Settings) icon |
@@ -42,7 +44,14 @@ An Android app for watching **any normal 2D video** inside a mobile-insert VR he
 
 - [Architecture & VR Math](docs/ARCHITECTURE.md) — Rendering pipeline, LibVLC binding, auto eye focus, and 6-DOF quaternion head tracking.
 - [Building & Signing Guide](docs/BUILDING_AND_SIGNING.md) — Prerequisites, Gradle builds, creating a release keystore, and installing via ADB.
-- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v1.0.6`.
+- [Changelog](CHANGELOG.md) — Complete release history from `v1.0.0` to `v1.0.7`.
+
+## Automated Builds & Releases (GitHub Actions)
+
+Every push to `main` builds `app-release.apk` via [.github/workflows/build-release.yml](.github/workflows/build-release.yml) and uploads it as a downloadable workflow artifact. Pushing a version tag (e.g. `git tag v1.0.7 && git push origin v1.0.7`) automatically publishes a **GitHub Release** with `app-release.apk` attached.
+
+To sign CI releases with your own keystore, add these optional repository secrets under **Settings → Secrets and variables → Actions**:
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. (Without them, CI falls back to debug signing so release APKs remain installable.)
 
 ## Quick Start
 

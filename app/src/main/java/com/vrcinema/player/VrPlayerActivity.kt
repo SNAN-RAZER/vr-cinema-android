@@ -1,7 +1,9 @@
 package com.vrcinema.player
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.SurfaceTexture
+import android.media.AudioManager
 import android.net.Uri
 import android.opengl.GLSurfaceView
 import android.os.Build
@@ -14,6 +16,7 @@ import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
@@ -37,6 +40,14 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
     private lateinit var renderer: VrCinemaRenderer
     private lateinit var settings: VrSettings
     private lateinit var gestureDetector: GestureDetector
+    private lateinit var audioManager: AudioManager
+    private var touchSlop = 24
+    private var swipeStartX = 0f
+    private var swipeStartY = 0f
+    private var swipeMode = SWIPE_NONE
+    private var swipeStartBrightness = 0.95f
+    private var swipeStartVolume = 0
+    private var maxStreamVolume = 15
 
     private var libVLC: LibVLC? = null
     private var mediaPlayer: MediaPlayer? = null
@@ -54,6 +65,7 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val hideControlsRunnable = Runnable { setControlsVisible(false) }
+    private val hideGestureHudRunnable = Runnable { binding.gestureHud.visibility = View.GONE }
     private val progressUpdateRunnable = object : Runnable {
         override fun run() {
             updatePlaybackProgress()
@@ -71,6 +83,9 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
         prefs = VrPreferences(this)
         settings = prefs.loadSettings()
         headTracker = HeadTracker(this)
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        maxStreamVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        touchSlop = ViewConfiguration.get(this).scaledTouchSlop
 
         resolveIncomingVideo()
         if (videoUriString.isEmpty()) {
@@ -156,16 +171,102 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
             }
         })
 
-        binding.glSurfaceView.setOnTouchListener { _, event ->
-            gestureDetector.onTouchEvent(event)
-            true
+        val touchHandler = View.OnTouchListener { view, event ->
+            handlePlayerTouch(view, event)
         }
+        binding.glSurfaceView.setOnTouchListener(touchHandler)
+        // Also support double-tap to recenter and vertical swipes when controls overlay is visible
+        binding.controlsOverlay.setOnTouchListener(touchHandler)
+    }
 
-        // Also support double-tap to recenter when controls overlay is visible
-        binding.controlsOverlay.setOnTouchListener { _, event ->
-            gestureDetector.onTouchEvent(event)
-            true
+    private fun handlePlayerTouch(view: View, event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                swipeStartX = event.x
+                swipeStartY = event.y
+                swipeMode = SWIPE_NONE
+                swipeStartBrightness = settings.brightness
+                swipeStartVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+                gestureDetector.onTouchEvent(event)
+                return true
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                val dx = event.x - swipeStartX
+                val dy = swipeStartY - event.y // positive when swiping UP
+                if (swipeMode == SWIPE_NONE) {
+                    if (kotlin.math.abs(dy) > touchSlop && kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.25f) {
+                        swipeMode = if (swipeStartX < view.width * 0.5f) {
+                            SWIPE_BRIGHTNESS
+                        } else {
+                            SWIPE_VOLUME
+                        }
+                        mainHandler.removeCallbacks(hideControlsRunnable)
+                    } else {
+                        gestureDetector.onTouchEvent(event)
+                        return true
+                    }
+                }
+
+                val travelHeight = (view.height * 0.65f).coerceAtLeast(240f)
+                val deltaFraction = dy / travelHeight
+
+                when (swipeMode) {
+                    SWIPE_BRIGHTNESS -> {
+                        val newBrightness = (swipeStartBrightness + deltaFraction).coerceIn(0.10f, 1.0f)
+                        settings = settings.copy(brightness = newBrightness)
+                        val lp = window.attributes
+                        lp.screenBrightness = newBrightness
+                        window.attributes = lp
+                        val pct = (newBrightness * 100f).roundToInt().coerceIn(10, 100)
+                        binding.txtBrightnessLabel.text = "Brightness: $pct%"
+                        binding.seekBrightness.progress = (pct - 10).coerceIn(0, 90)
+                        showGestureHud("Brightness", pct)
+                    }
+
+                    SWIPE_VOLUME -> {
+                        val targetVol = (swipeStartVolume + deltaFraction * maxStreamVolume)
+                            .roundToInt()
+                            .coerceIn(0, maxStreamVolume)
+                        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, 0)
+                        if (targetVol > 0 && isMuted) {
+                            isMuted = false
+                            mediaPlayer?.volume = 100
+                            binding.btnMute.setImageResource(R.drawable.ic_volume_up)
+                        }
+                        val pct = ((targetVol.toFloat() / maxStreamVolume) * 100f).roundToInt().coerceIn(0, 100)
+                        showGestureHud("Volume", pct)
+                    }
+                }
+                return true
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (swipeMode == SWIPE_BRIGHTNESS) {
+                    prefs.saveSettings(settings)
+                    if (controlsVisible) scheduleAutoHide()
+                    swipeMode = SWIPE_NONE
+                    return true
+                }
+                if (swipeMode == SWIPE_VOLUME) {
+                    if (controlsVisible) scheduleAutoHide()
+                    swipeMode = SWIPE_NONE
+                    return true
+                }
+                gestureDetector.onTouchEvent(event)
+                return true
+            }
         }
+        return gestureDetector.onTouchEvent(event)
+    }
+
+    private fun showGestureHud(label: String, percent: Int) {
+        binding.txtGestureHudLabel.text = label
+        binding.txtGestureHudValue.text = "$percent%"
+        binding.progressGestureHud.progress = percent.coerceIn(0, 100)
+        binding.gestureHud.visibility = View.VISIBLE
+        mainHandler.removeCallbacks(hideGestureHudRunnable)
+        mainHandler.postDelayed(hideGestureHudRunnable, 1100L)
     }
 
     private fun attachPlayerToSurface(surfaceTexture: SurfaceTexture) {
@@ -752,5 +853,8 @@ class VrPlayerActivity : AppCompatActivity(), IVLCVout.OnNewVideoLayoutListener 
     companion object {
         const val EXTRA_VIDEO_URI = "extra_video_uri"
         const val EXTRA_VIDEO_TITLE = "extra_video_title"
+        private const val SWIPE_NONE = 0
+        private const val SWIPE_BRIGHTNESS = 1
+        private const val SWIPE_VOLUME = 2
     }
 }

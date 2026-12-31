@@ -2,6 +2,13 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [1.0.7] — 2026-12-31
+### Added
+- **Left-side / Right-side vertical swipe gestures** with an auto-hiding HUD pill:
+  - Swipe **up / down on the left half** to adjust **Screen Brightness (`10% – 100%`)** and persist the setting.
+  - Swipe **up / down on the right half** to adjust **Media Volume (`0% – 100%`)** (automatically unmutes when swiping up).
+- **GitHub Actions Build & Release workflow** (`.github/workflows/build-release.yml`): builds & verifies `app-release.apk` on every push to `main`, supports optional `KEYSTORE_*` signing secrets, uploads APK artifacts, and auto-publishes **GitHub Releases** on `v*` tag pushes or manual dispatch.
+
 ## [1.0.6] — 2026-12-31
 ### Added
 - **Double-tap to recenter** anywhere on the player (controls visible or hidden) with subtle haptic feedback.
