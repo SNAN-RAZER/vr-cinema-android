@@ -130,6 +130,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private byte optimalSlicesPerFrame;
     private boolean refFrameInvalidationActive;
     private int initialWidth, initialHeight;
+    private volatile int actualDecodedWidth, actualDecodedHeight;
     private boolean invertResolution;
     private int videoFormat;
     private Surface renderTarget;
@@ -1464,6 +1465,16 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                     LimeLog.info("Output format changed");
                                     outputFormat = videoDecoder.getOutputFormat();
                                     LimeLog.info("New output format: " + outputFormat);
+                                    try {
+                                        if (outputFormat.containsKey("crop-right") && outputFormat.containsKey("crop-left")
+                                                && outputFormat.containsKey("crop-bottom") && outputFormat.containsKey("crop-top")) {
+                                            actualDecodedWidth = outputFormat.getInteger("crop-right") - outputFormat.getInteger("crop-left") + 1;
+                                            actualDecodedHeight = outputFormat.getInteger("crop-bottom") - outputFormat.getInteger("crop-top") + 1;
+                                        } else if (outputFormat.containsKey(MediaFormat.KEY_WIDTH) && outputFormat.containsKey(MediaFormat.KEY_HEIGHT)) {
+                                            actualDecodedWidth = outputFormat.getInteger(MediaFormat.KEY_WIDTH);
+                                            actualDecodedHeight = outputFormat.getInteger(MediaFormat.KEY_HEIGHT);
+                                        }
+                                    } catch (Throwable ignored) {}
                                     break;
                                 default:
                                     break;
@@ -1830,8 +1841,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         sb.append(context.getString(R.string.perf_overlay_drawdelay, Stereo3DRenderer.drawDelay));
                     }
                 }else{
+                    String resLabel = initialWidth + "x" + initialHeight;
+                    if (actualDecodedWidth > 0 && actualDecodedHeight > 0
+                            && (actualDecodedWidth != initialWidth || actualDecodedHeight != initialHeight)) {
+                        resLabel += " (decoded " + actualDecodedWidth + "x" + actualDecodedHeight + ")";
+                    }
                     if(Stereo3DRenderer.isActive) {
-                        sb.append(context.getString(R.string.perf_overlay_streamdetails, initialWidth + "x" + initialHeight, fps.totalFps));
+                        sb.append(context.getString(R.string.perf_overlay_streamdetails, resLabel, fps.totalFps));
                         sb.append('\n');
                         sb.append(" ");
                         sb.append(context.getString(R.string.perf_overlay_ai_fps));
@@ -1845,7 +1861,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         sb.append(context.getString(R.string.perf_overlay_drawdelay, Stereo3DRenderer.drawDelay));
                     } else {
                         // If GPU renders the frames, the render FPS is the actual drawn and visible fps for the user
-                        sb.append(context.getString(R.string.perf_overlay_streamdetails, initialWidth + "x" + initialHeight, fps.totalFps));
+                        sb.append(context.getString(R.string.perf_overlay_streamdetails, resLabel, fps.totalFps));
                     }
                     sb.append('\n');
                     sb.append(context.getString(R.string.perf_overlay_decoder, decoder)).append('\n');

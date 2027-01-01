@@ -46,10 +46,31 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Apollo &amp; Artemis PC Streaming • 2D &amp; SBS 3D"
+                    android:text="Sunshine • Apollo • Moonshine • Artemis"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnConnectionGuide"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:gravity="center"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minHeight="38dp"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp"
+                android:text="Guide"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
         </LinearLayout>
 
         <!-- Gamepad Status Card -->
@@ -237,7 +258,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Apollo + Artemis Bridge (Open Source)"
+                    android:text="Sunshine / Apollo / Moonshine / Artemis"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -246,7 +267,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="For sub-10ms native Moonlight protocol gaming (120Hz, HDR, virtual display), install Apollo on your PC and Artemis on Android."
+                    android:text="Built-in Artemis engine works seamlessly with Sunshine (Windows/Linux/macOS), Apollo (Windows Virtual Display), Moonshine, and Moonlight-compatible hosts."
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 

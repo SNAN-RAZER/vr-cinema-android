@@ -2,6 +2,14 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.4.0] — 2027-01-01
+### Added & Improved
+- **Universal host support & in-app Connection Guide popup**:
+  - Updated VR Game Mode for **Sunshine, Apollo, Moonshine, and Artemis** hosts and added a **Guide** button in the header with step-by-step pairing, Error 403 permissions, RTSP Error -1 firewall ports, 1440p virtual display setup, and sharpness troubleshooting.
+- **Sharper VR rendering on all phones & GPUs**:
+  - Upgraded `VrHeadsetRenderer` fragment shaders from `mediump` to **`highp`** float precision and supersampled the offscreen eye FBO (`1.25×`, capped safely at `2048px`) to eliminate UV shimmer and double-bilinear softness on phones like Samsung S21 FE.
+  - Added **real decoded resolution** reporting in `MediaCodecDecoderRenderer` (from `INFO_OUTPUT_FORMAT_CHANGED`) so the performance overlay reveals when a host sends a lower resolution than requested.
+
 ## [2.3.4] — 2027-01-01
 ### Fixed
 - **Fixed 1080p lock & bitrate reset when streaming PC games**:

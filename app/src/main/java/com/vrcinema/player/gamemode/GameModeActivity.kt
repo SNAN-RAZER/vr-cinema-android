@@ -104,6 +104,10 @@ class GameModeActivity : AppCompatActivity() {
     private fun bindControls() {
         binding.btnGameBack.setOnClickListener { finish() }
 
+        binding.btnConnectionGuide.setOnClickListener {
+            showConnectionGuideDialog()
+        }
+
         binding.btnStartVrStream.setOnClickListener {
             showStreamUrlDialog(prefs.getLastStreamUrl(), "Custom VR Stream")
         }
@@ -370,6 +374,42 @@ class GameModeActivity : AppCompatActivity() {
             Toast.makeText(this, "VR Headset Split Mode ON", Toast.LENGTH_SHORT).show()
         }
         startActivity(Intent(this, com.limelight.PcView::class.java))
+    }
+
+    private fun showConnectionGuideDialog() {
+        val message = """
+            SUPPORTED HOSTS (ALL WORK BUILT-IN)
+            • Sunshine (Windows / Linux / macOS)
+            • Apollo (Windows — adds Virtual Display)
+            • Moonshine & Moonlight-compatible hosts
+            • No separate Artemis Android app needed.
+
+            1. PAIR YOUR PC
+            • Install Sunshine, Apollo, or Moonshine on your PC.
+            • Connect PC via Ethernet & phone via 5 GHz Wi-Fi.
+            • Tap "Scan LAN" or "+ IP", then "Open Artemis PC Gaming".
+            • Open https://<PC-IP>:47990 in a browser and enter the PIN.
+
+            2. FIX COMMON CONNECTION ERRORS
+            • Error 403 (Permission Denied): In Apollo Web UI → PIN → Paired Devices, enable Launch Apps & Input permissions.
+            • RTSP Handshake (Error -1): Allow these firewall ports on your PC:
+              TCP: 47984, 47989, 47990, 48010
+              UDP: 47998, 47999, 48000, 48002, 48010
+            • PC not found on LAN: Add the PC's local IP manually with "+ IP".
+
+            3. FIX PIXELATION & LOW RESOLUTION
+            • Set Bitrate to 40–80 Mbps on 5 GHz Wi-Fi (note: HUD shows both MB/s and Mbps — 2.5 MB/s = 20 Mbps).
+            • Choose HEVC codec in Artemis Settings for steady CBR-style clarity on NVIDIA RTX, AMD, and Intel GPUs.
+            • For 1440p on Sunshine/Moonshine: set the host's active monitor to 1440p. On Apollo (Windows), enable Virtual Display to auto-match your phone's requested resolution.
+            • Enable Performance Overlay in Artemis Settings to confirm the real decoded resolution and live Mbps during motion.
+            • In VR lenses, increase Zoom slightly via the floating "VR Setup" pill so the screen uses more of your phone's pixels.
+        """.trimIndent()
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("How to Connect & Optimize VR Streaming")
+            .setMessage(message)
+            .setPositiveButton("Got It", null)
+            .show()
     }
 
     private fun showHostActionsDialog(host: GameHost) {

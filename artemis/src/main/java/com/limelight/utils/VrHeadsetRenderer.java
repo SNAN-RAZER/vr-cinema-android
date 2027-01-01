@@ -539,8 +539,10 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
     }
 
     private void ensureFbo(int width, int height) {
-        int w = Math.max(64, width);
-        int h = Math.max(64, height);
+        // Supersample eye FBO slightly (1.25x, capped safely at 2048) to reduce double-bilinear softness in VR lenses
+        int maxFboDim = Math.min(Math.max(maxTextureSize, 1920), 2048);
+        int w = Math.max(64, Math.min(maxFboDim, Math.round(width * 1.25f)));
+        int h = Math.max(64, Math.min(maxFboDim, Math.round(height * 1.25f)));
         if (fboId != 0 && fboWidth == w && fboHeight == h) return;
 
         deleteFbo();
@@ -883,7 +885,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
 
     private static final String SCREEN_FRAGMENT_SHADER =
             "#extension GL_OES_EGL_image_external : require\n" +
-            "precision mediump float;\n" +
+            "precision highp float;\n" +
             "varying vec2 vTexCoord;\n" +
             "uniform samplerExternalOES sTexture;\n" +
             "void main() {\n" +
@@ -900,7 +902,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
             "}\n";
 
     private static final String WARP_FRAGMENT_SHADER =
-            "precision mediump float;\n" +
+            "precision highp float;\n" +
             "varying vec2 vTexCoord;\n" +
             "uniform sampler2D sTexture;\n" +
             "uniform float uDistortion;\n" +
