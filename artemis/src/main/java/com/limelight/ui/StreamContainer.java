@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.GestureDetector;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
@@ -24,6 +25,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.button.MaterialButton;
 import com.limelight.Game;
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -215,6 +217,9 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         final TextView txtDist = overlay.findViewById(R.id.txtVrDistLabel);
         final SeekBar seekDist = overlay.findViewById(R.id.seekVrDist);
 
+        final TextView txtBtnSize = overlay.findViewById(R.id.txtVrBtnSizeLabel);
+        final SeekBar seekBtnSize = overlay.findViewById(R.id.seekVrBtnSize);
+
         final Switch swTrack = overlay.findViewById(R.id.switchVrHeadTrack);
         final Switch swCurved = overlay.findViewById(R.id.switchVrCurved);
         final Switch swDivider = overlay.findViewById(R.id.switchVrDivider);
@@ -222,6 +227,27 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         final Button btnRecenter = overlay.findViewById(R.id.btnVrRecenter);
         final Button btnReset = overlay.findViewById(R.id.btnVrReset);
         final Button btnClose = overlay.findViewById(R.id.btnVrClose);
+
+        final Runnable applyBtnScale = () -> {
+            float scale = Math.max(0.50f, Math.min(1.50f, vrPrefs.getFloat("vr_setup_btn_scale", 0.75f)));
+            float density = context.getResources().getDisplayMetrics().density;
+            int padH = Math.max(4, Math.round(12f * scale * density));
+            int padV = Math.max(2, Math.round(6f * scale * density));
+            int minH = Math.max(18, Math.round(34f * scale * density));
+            btnOpen.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f * scale);
+            btnOpen.setPadding(padH, padV, padH, padV);
+            btnOpen.setMinimumHeight(minH);
+            btnOpen.setMinHeight(minH);
+            if (btnOpen instanceof MaterialButton) {
+                ((MaterialButton) btnOpen).setCornerRadius(minH / 2);
+            }
+            if (txtBtnSize != null) {
+                txtBtnSize.setText("VR Button Size: " + Math.round(scale * 100f) + "%");
+            }
+            if (seekBtnSize != null) {
+                seekBtnSize.setProgress(Math.max(0, Math.min(100, Math.round((scale - 0.50f) * 100f))));
+            }
+        };
 
         final Runnable refreshUi = () -> {
             float zoom = vrPrefs.getFloat("screen_zoom", 1.00f);
@@ -240,6 +266,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
             seekIpd.setProgress(Math.max(0, Math.min(100, Math.round(ipd * 200f + 50f))));
             txtDist.setText("Lens Distortion: " + Math.round(dist * 100f) + "%");
             seekDist.setProgress(Math.max(0, Math.min(60, Math.round(dist * 100f))));
+            applyBtnScale.run();
 
             if (swTrack.isChecked() != track) swTrack.setChecked(track);
             if (swCurved.isChecked() != curved) swCurved.setChecked(curved);
@@ -263,6 +290,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
                     .putFloat("screen_size", 1.00f)
                     .putFloat("ipd_offset", 0.00f)
                     .putFloat("distortion", 0.15f)
+                    .putFloat("vr_setup_btn_scale", 0.75f)
                     .putBoolean("head_tracking", true)
                     .putBoolean("curved_screen", true)
                     .putBoolean("show_divider", true)
@@ -336,6 +364,18 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
             @Override public void onStartTrackingTouch(SeekBar sb) {}
             @Override public void onStopTrackingTouch(SeekBar sb) {}
         });
+        if (seekBtnSize != null) {
+            seekBtnSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                    if (!fromUser) return;
+                    float scale = 0.50f + p / 100f;
+                    vrPrefs.edit().putFloat("vr_setup_btn_scale", scale).apply();
+                    applyBtnScale.run();
+                }
+                @Override public void onStartTrackingTouch(SeekBar sb) {}
+                @Override public void onStopTrackingTouch(SeekBar sb) {}
+            });
+        }
         swTrack.setOnCheckedChangeListener((bw, checked) -> {
             vrPrefs.edit().putBoolean("head_tracking", checked).apply();
             if (mVrRenderer != null) {

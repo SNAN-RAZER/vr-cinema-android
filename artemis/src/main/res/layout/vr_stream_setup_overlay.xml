@@ -6,40 +6,40 @@
     android:clickable="false"
     android:focusable="false">
 
-    <!-- Compact floating VR setup pill in bottom-left corner -->
+    <!-- Compact floating VR setup pill in bottom-left corner (user-resizable) -->
     <Button
         android:id="@+id/btnVrQuickSetup"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
-        android:layout_margin="14dp"
-        android:alpha="0.88"
+        android:layout_margin="10dp"
+        android:alpha="0.72"
         android:backgroundTint="#CC111827"
         android:gravity="center"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:maxLines="1"
-        android:minHeight="38dp"
+        android:minHeight="26dp"
         android:minWidth="0dp"
-        android:paddingStart="14dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="14dp"
-        android:paddingBottom="8dp"
+        android:paddingStart="9dp"
+        android:paddingTop="5dp"
+        android:paddingEnd="9dp"
+        android:paddingBottom="5dp"
         android:text="VR Setup"
         android:textAllCaps="false"
         android:textColor="#38BDF8"
-        android:textSize="12sp"
-        app:cornerRadius="19dp" />
+        android:textSize="9.5sp"
+        app:cornerRadius="13dp" />
 
     <!-- Live VR Setup Panel -->
     <ScrollView
         android:id="@+id/vrQuickPanel"
-        android:layout_width="300dp"
+        android:layout_width="280dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical|end"
-        android:layout_margin="16dp"
+        android:layout_margin="12dp"
         android:background="#E60B1220"
-        android:padding="14dp"
+        android:padding="12dp"
         android:visibility="gone">
 
         <LinearLayout
@@ -202,6 +202,23 @@
                 android:layout_height="wrap_content"
                 android:max="60"
                 android:progress="15" />
+
+            <!-- Floating VR Setup Button Size -->
+            <TextView
+                android:id="@+id/txtVrBtnSizeLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="VR Button Size: 75%"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <SeekBar
+                android:id="@+id/seekVrBtnSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="25" />
 
             <Switch
                 android:id="@+id/switchVrHeadTrack"

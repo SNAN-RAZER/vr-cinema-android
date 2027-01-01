@@ -2,6 +2,12 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.3.3] — 2027-01-01
+### Added & Improved
+- **Smaller, user-resizable floating `VR Setup` button during PC streaming**:
+  - Reduced the default floating button size (~75% scale, `26dp` min height, `9.5sp` text, `0.72` alpha) and trimmed the panel width from `300dp` to `280dp`.
+  - Added a live **VR Button Size (`50%–150%`)** slider inside the `VR Setup` panel that dynamically resizes text, padding, height, and corner radius with crisp vector rendering and persists in `vr_cinema_prefs` (`vr_setup_btn_scale`).
+
 ## [2.3.2] — 2027-01-01
 ### Fixed
 - **Fixed squashed / clipped button text across all screens and the in-stream VR Setup panel**:
