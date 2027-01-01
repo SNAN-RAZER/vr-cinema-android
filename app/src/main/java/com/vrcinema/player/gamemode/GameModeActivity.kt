@@ -110,7 +110,13 @@ class GameModeActivity : AppCompatActivity() {
         binding.seekBitrate.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) {
-                    profile = profile.copy(bitrateMbps = 5 + progress)
+                    val mbps = 5 + progress
+                    profile = profile.copy(bitrateMbps = mbps)
+                    // Sync straight to Artemis so the selected bitrate is actually used
+                    getSharedPreferences("${packageName}_preferences", MODE_PRIVATE).edit()
+                        .putInt("seekbar_bitrate_kbps", mbps * 1000)
+                        .putInt("seekbar_metered_bitrate_kbps", mbps * 1000)
+                        .apply()
                     saveAndSyncProfile()
                 }
             }
@@ -321,11 +327,14 @@ class GameModeActivity : AppCompatActivity() {
     }
 
     private fun openEmbeddedArtemis(hostAddress: String?) {
-        // Auto-configure Artemis Render Mode so PC desktop & games split side-by-side in VR immediately
+        // Auto-configure Artemis Render Mode & full Bitrate (both standard and metered keys)
         val artemisPrefs = getSharedPreferences("${packageName}_preferences", MODE_PRIVATE)
         val useVrSplit = binding.switchAutoVrSplit.isChecked
+        val bitrateKbps = profile.bitrateMbps.coerceIn(5, 150) * 1000
         artemisPrefs.edit()
             .putString("render_mode_list", if (useVrSplit) "3" else "0")
+            .putInt("seekbar_bitrate_kbps", bitrateKbps)
+            .putInt("seekbar_metered_bitrate_kbps", bitrateKbps)
             .apply()
 
         if (!hostAddress.isNullOrBlank()) {

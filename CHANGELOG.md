@@ -2,6 +2,12 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.3.1] — 2027-01-01
+### Fixed
+- **Bitrate stuck low (~2.7 Mbps) even when set to 50 Mbps**:
+  - `GameModeActivity.kt` now writes the **Target Bitrate** slider directly into Artemis's `seekbar_bitrate_kbps` and `seekbar_metered_bitrate_kbps` preferences (previously it only saved to `vr_game_mode_prefs`).
+  - Fixed `PreferenceConfiguration.java` silently slashing bitrate by **4×** (`config.bitrate / 4`) whenever Android marks a Wi-Fi network as metered — it now defaults to the full requested bitrate.
+
 ## [2.3.0] — 2026-12-31
 ### Fixed
 - **Fixed screen edge clipping during VR streaming**: updated base virtual screen geometry across all 3 renderers (`baseHeight = 1.85f` at `3.2m` distance) so `100%` size + `100%` zoom fits completely inside both eye viewports with clean margins.

@@ -841,8 +841,8 @@ private static int getFramePacingValue(Context context) {
 
         config.meteredBitrate = prefs.getInt((METERED_BITRATE_PREF_STRING), 0);
         if (config.meteredBitrate == 0) {
-            config.meteredBitrate = config.bitrate / 4;
-            prefs.edit().putInt(METERED_BITRATE_PREF_STRING, 0).apply();
+            // Do not silently slash LAN VR gaming bitrate by 4x when Android marks Wi-Fi as metered
+            config.meteredBitrate = config.bitrate;
         }
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
