@@ -221,6 +221,11 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         final TextView txtBtnSize = overlay.findViewById(R.id.txtVrBtnSizeLabel);
         final SeekBar seekBtnSize = overlay.findViewById(R.id.seekVrBtnSize);
 
+        final TextView txtQuality = overlay.findViewById(R.id.txtVrQualityLabel);
+        final Button btnQualStd = overlay.findViewById(R.id.btnVrQualStd);
+        final Button btnQualHigh = overlay.findViewById(R.id.btnVrQualHigh);
+        final Button btnQualStream = overlay.findViewById(R.id.btnVrQualStream);
+
         final Switch swTrack = overlay.findViewById(R.id.switchVrHeadTrack);
         final Switch swCurved = overlay.findViewById(R.id.switchVrCurved);
         final Switch swDivider = overlay.findViewById(R.id.switchVrDivider);
@@ -250,6 +255,21 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
             }
         };
 
+        final Runnable applyQualityUi = () -> {
+            int q = Math.max(0, Math.min(2, vrPrefs.getInt("vr_render_quality", 1)));
+            if (txtQuality != null) {
+                txtQuality.setText(q == 0 ? "Render Quality: 1.0× (Light)"
+                        : q == 2 ? "Render Quality: Match Stream (Max 1440p)"
+                        : "Render Quality: 1.25× (High)");
+            }
+            int activeBg = 0xFF0EA5E9;
+            int idleBg = 0xFF1E293B;
+            if (btnQualStd != null) btnQualStd.setBackgroundColor(q == 0 ? activeBg : idleBg);
+            if (btnQualHigh != null) btnQualHigh.setBackgroundColor(q == 1 ? activeBg : idleBg);
+            if (btnQualStream != null) btnQualStream.setBackgroundColor(q == 2 ? activeBg : idleBg);
+            if (mVrRenderer != null) mVrRenderer.reloadSettings();
+        };
+
         final Runnable refreshUi = () -> {
             float zoom = vrPrefs.getFloat("screen_zoom", 1.00f);
             float size = vrPrefs.getFloat("screen_size", 1.00f);
@@ -268,6 +288,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
             txtDist.setText("Lens Distortion: " + Math.round(dist * 100f) + "%");
             seekDist.setProgress(Math.max(0, Math.min(60, Math.round(dist * 100f))));
             applyBtnScale.run();
+            applyQualityUi.run();
 
             if (swTrack.isChecked() != track) swTrack.setChecked(track);
             if (swCurved.isChecked() != curved) swCurved.setChecked(curved);
@@ -292,6 +313,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
                     .putFloat("ipd_offset", 0.00f)
                     .putFloat("distortion", 0.15f)
                     .putFloat("vr_setup_btn_scale", 0.75f)
+                    .putInt("vr_render_quality", 1)
                     .putBoolean("head_tracking", true)
                     .putBoolean("curved_screen", true)
                     .putBoolean("show_divider", true)
@@ -375,6 +397,24 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
                 }
                 @Override public void onStartTrackingTouch(SeekBar sb) {}
                 @Override public void onStopTrackingTouch(SeekBar sb) {}
+            });
+        }
+        if (btnQualStd != null) {
+            btnQualStd.setOnClickListener(v -> {
+                vrPrefs.edit().putInt("vr_render_quality", 0).apply();
+                applyQualityUi.run();
+            });
+        }
+        if (btnQualHigh != null) {
+            btnQualHigh.setOnClickListener(v -> {
+                vrPrefs.edit().putInt("vr_render_quality", 1).apply();
+                applyQualityUi.run();
+            });
+        }
+        if (btnQualStream != null) {
+            btnQualStream.setOnClickListener(v -> {
+                vrPrefs.edit().putInt("vr_render_quality", 2).apply();
+                applyQualityUi.run();
             });
         }
         swTrack.setOnCheckedChangeListener((bw, checked) -> {

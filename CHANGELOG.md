@@ -2,6 +2,13 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.4.1] — 2027-01-01
+### Added
+- **Selectable per-eye VR Render Quality (`1.0×` / `1.25×` / `Stream`)** inside the floating `VR Setup` panel:
+  - `1.0×` renders each eye FBO at native eye viewport resolution (lightest GPU load).
+  - `1.25×` (default) supersamples each eye FBO up to `2048px`.
+  - `Stream` supersamples each eye FBO to match the configured stream height (up to `1440p`, preserving exact eye aspect ratio and safely clamped to `GL_MAX_TEXTURE_SIZE` / `2560px`).
+
 ## [2.4.0] — 2027-01-01
 ### Added & Improved
 - **Universal host support & in-app Connection Guide popup**:

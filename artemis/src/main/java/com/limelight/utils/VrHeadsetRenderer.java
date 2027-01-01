@@ -122,6 +122,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
     private volatile float biasYaw = 0f;
     private volatile float biasPitch = 0f;
     private volatile float biasRoll = 0f;
+    private volatile int vrRenderQuality = 1; // 0=Standard 1.0x, 1=High 1.25x, 2=Match Stream (up to 1440p)
     private long lastPrefsReloadMs = 0L;
 
     // Quaternion head-tracking state (row-major matrix -> unit quaternion)
@@ -176,6 +177,7 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
         biasYaw = vrPrefs.getFloat("gyro_bias_yaw", 0f);
         biasPitch = vrPrefs.getFloat("gyro_bias_pitch", 0f);
         biasRoll = vrPrefs.getFloat("gyro_bias_roll", 0f);
+        vrRenderQuality = Math.max(0, Math.min(2, vrPrefs.getInt("vr_render_quality", 1)));
     }
 
     public void setVideoAspect(float aspect) {
@@ -539,10 +541,39 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
     }
 
     private void ensureFbo(int width, int height) {
-        // Supersample eye FBO slightly (1.25x, capped safely at 2048) to reduce double-bilinear softness in VR lenses
-        int maxFboDim = Math.min(Math.max(maxTextureSize, 1920), 2048);
-        int w = Math.max(64, Math.min(maxFboDim, Math.round(width * 1.25f)));
-        int h = Math.max(64, Math.min(maxFboDim, Math.round(height * 1.25f)));
+        int baseW = Math.max(64, width);
+        int baseH = Math.max(64, height);
+        float eyeAspect = (float) baseW / (float) baseH;
+        int w;
+        int h;
+        if (vrRenderQuality == 0) {
+            w = baseW;
+            h = baseH;
+        } else if (vrRenderQuality == 2) {
+            // Supersample eye FBO to match stream height (up to 1440p), keeping exact eye aspect ratio
+            int targetH = Math.max(baseH, Math.min(initialVideoHeight, 1440));
+            int targetW = Math.round(targetH * eyeAspect);
+            int maxFboDim = Math.min(Math.max(maxTextureSize, 1920), 2560);
+            if (targetW > maxFboDim || targetH > maxFboDim) {
+                float scale = Math.min((float) maxFboDim / targetW, (float) maxFboDim / targetH);
+                targetW = Math.round(targetW * scale);
+                targetH = Math.round(targetH * scale);
+            }
+            w = Math.max(64, targetW);
+            h = Math.max(64, targetH);
+        } else {
+            // High 1.25x supersampling (default), capped safely at 2048
+            int maxFboDim = Math.min(Math.max(maxTextureSize, 1920), 2048);
+            int targetW = Math.round(baseW * 1.25f);
+            int targetH = Math.round(baseH * 1.25f);
+            if (targetW > maxFboDim || targetH > maxFboDim) {
+                float scale = Math.min((float) maxFboDim / targetW, (float) maxFboDim / targetH);
+                targetW = Math.round(targetW * scale);
+                targetH = Math.round(targetH * scale);
+            }
+            w = Math.max(64, targetW);
+            h = Math.max(64, targetH);
+        }
         if (fboId != 0 && fboWidth == w && fboHeight == h) return;
 
         deleteFbo();
