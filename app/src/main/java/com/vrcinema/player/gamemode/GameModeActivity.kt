@@ -51,8 +51,31 @@ class GameModeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        syncFromArtemisPrefs()
         refreshHardwareAndClients()
         renderHosts()
+    }
+
+    private fun syncFromArtemisPrefs() {
+        val artemisPrefs = getSharedPreferences("${packageName}_preferences", MODE_PRIVATE)
+        val artemisRes = artemisPrefs.getString("list_resolution", null)
+        val artemisFps = artemisPrefs.getString("list_fps", null)?.toIntOrNull()
+        val artemisBitrateKbps = artemisPrefs.getInt("seekbar_bitrate_kbps", 0)
+        val artemisFormat = artemisPrefs.getString("video_format", null)
+        val codecName = when (artemisFormat) {
+            "forceav1" -> "AV1"
+            "forceh265" -> "HEVC"
+            "neverh265" -> "H.264"
+            else -> profile.codec
+        }
+        profile = profile.copy(
+            resolution = if (!artemisRes.isNullOrBlank()) artemisRes else profile.resolution,
+            fps = artemisFps ?: profile.fps,
+            bitrateMbps = if (artemisBitrateKbps > 0) (artemisBitrateKbps / 1000).coerceIn(5, 150) else profile.bitrateMbps,
+            codec = codecName
+        )
+        prefs.saveProfile(profile)
+        syncProfileUi()
     }
 
     override fun onPause() {
@@ -112,10 +135,10 @@ class GameModeActivity : AppCompatActivity() {
                 if (fromUser) {
                     val mbps = 5 + progress
                     profile = profile.copy(bitrateMbps = mbps)
-                    // Sync straight to Artemis so the selected bitrate is actually used
+                    // Sync straight to Artemis and clear metered override so metered Wi-Fi uses full bitrate
                     getSharedPreferences("${packageName}_preferences", MODE_PRIVATE).edit()
                         .putInt("seekbar_bitrate_kbps", mbps * 1000)
-                        .putInt("seekbar_metered_bitrate_kbps", mbps * 1000)
+                        .remove("seekbar_metered_bitrate_kbps")
                         .apply()
                     saveAndSyncProfile()
                 }
@@ -327,15 +350,16 @@ class GameModeActivity : AppCompatActivity() {
     }
 
     private fun openEmbeddedArtemis(hostAddress: String?) {
-        // Auto-configure Artemis Render Mode & full Bitrate (both standard and metered keys)
+        // Auto-configure Artemis Render Mode without overwriting bitrate/resolution chosen in Artemis Settings
         val artemisPrefs = getSharedPreferences("${packageName}_preferences", MODE_PRIVATE)
         val useVrSplit = binding.switchAutoVrSplit.isChecked
-        val bitrateKbps = profile.bitrateMbps.coerceIn(5, 150) * 1000
-        artemisPrefs.edit()
+        val editor = artemisPrefs.edit()
             .putString("render_mode_list", if (useVrSplit) "3" else "0")
-            .putInt("seekbar_bitrate_kbps", bitrateKbps)
-            .putInt("seekbar_metered_bitrate_kbps", bitrateKbps)
-            .apply()
+            .remove("seekbar_metered_bitrate_kbps")
+        if (artemisPrefs.getInt("seekbar_bitrate_kbps", 0) <= 0) {
+            editor.putInt("seekbar_bitrate_kbps", profile.bitrateMbps.coerceIn(5, 150) * 1000)
+        }
+        editor.apply()
 
         if (!hostAddress.isNullOrBlank()) {
             val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager

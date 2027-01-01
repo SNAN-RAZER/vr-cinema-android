@@ -57,6 +57,8 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
     private int surfaceWidth = 1;
     private int surfaceHeight = 1;
     private int maxTextureSize = 4096;
+    private volatile int initialVideoWidth = 1920;
+    private volatile int initialVideoHeight = 1080;
     private volatile float videoAspect = 16f / 9f;
     private int fboId = 0;
     private int fboTextureId = 0;
@@ -184,6 +186,8 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
 
     public void setVideoSize(int width, int height) {
         if (width > 0 && height > 0) {
+            initialVideoWidth = width;
+            initialVideoHeight = height;
             videoAspect = clamp((float) width / (float) height, 0.5f, 3.5f);
             int safeMax = Math.max(maxTextureSize, 1920);
             int bufW = width;
@@ -268,7 +272,15 @@ public class VrHeadsetRenderer implements GLSurfaceView.Renderer,
 
         oesTextureId = createOesTexture();
         surfaceTexture = new SurfaceTexture(oesTextureId);
-        surfaceTexture.setDefaultBufferSize(1920, 1080);
+        int safeMax = Math.max(maxTextureSize, 1920);
+        int bufW = Math.max(64, initialVideoWidth);
+        int bufH = Math.max(64, initialVideoHeight);
+        if (bufW > safeMax || bufH > safeMax) {
+            float scale = Math.min((float) safeMax / bufW, (float) safeMax / bufH);
+            bufW = Math.max(64, (int) (bufW * scale));
+            bufH = Math.max(64, (int) (bufH * scale));
+        }
+        surfaceTexture.setDefaultBufferSize(bufW, bufH);
         surfaceTexture.setOnFrameAvailableListener(this);
         videoSurface = new Surface(surfaceTexture);
 

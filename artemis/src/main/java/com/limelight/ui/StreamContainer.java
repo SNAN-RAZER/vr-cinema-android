@@ -118,6 +118,7 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
             glSurfaceView.setEGLContextClientVersion(2);
             glSurfaceView.setPreserveEGLContextOnPause(true);
             mVrRenderer = new VrHeadsetRenderer(context, this);
+            mVrRenderer.setVideoSize(prefConfig.width, prefConfig.height);
             glSurfaceView.setRenderer(mVrRenderer);
             glSurfaceView.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
             mSurfaceView = glSurfaceView;

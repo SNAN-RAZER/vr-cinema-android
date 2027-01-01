@@ -2,6 +2,13 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.3.4] — 2027-01-01
+### Fixed
+- **Fixed 1080p lock & bitrate reset when streaming PC games**:
+  - `VrHeadsetRenderer` + `StreamContainer` now size the decoder `SurfaceTexture` buffer to the configured stream resolution (`prefConfig.width` × `prefConfig.height`) instead of hardcoded `1920×1080`.
+  - `GameModeActivity` now syncs resolution/FPS/bitrate/codec *from* Artemis Settings on resume and no longer overwrites your chosen Artemis bitrate with `25 Mbps` (or pins a stale `seekbar_metered_bitrate_kbps`) when launching.
+  - Updated the performance overlay bandwidth readout to show **both `MB/s` and `Mbps`** (upstream `M/s` was MegaBYTES/sec, so `2.2 M/s` was actually `~17.6 Mbps`).
+
 ## [2.3.3] — 2027-01-01
 ### Added & Improved
 - **Smaller, user-resizable floating `VR Setup` button during PC streaming**:

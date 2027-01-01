@@ -1797,10 +1797,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         if(lastNetDataNum!=0){
                             sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
                             float realtimeNetData=(netData-lastNetDataNum)/1024f;
+                            float mbps=(netData-lastNetDataNum)*8f/1000000f;
                             if(realtimeNetData>=1000){
-                                sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\t ");
+                                sb.append(String.format("%.2f MB/s (%.1f Mbps)\t ", realtimeNetData/1024f, mbps));
                             }else{
-                                sb.append(String.format("%.2f", realtimeNetData) +"K/s\t ");
+                                sb.append(String.format("%.1f KB/s (%.1f Mbps)\t ", realtimeNetData, mbps));
                             }
                         }
                         lastNetDataNum=netData;
@@ -1857,10 +1858,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         if(lastNetDataNum!=0){
                             sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
                             float realtimeNetData=(netData-lastNetDataNum)/1024f;
+                            float mbps=(netData-lastNetDataNum)*8f/1000000f;
                             if(realtimeNetData>=1000){
-                                sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\n");
+                                sb.append(String.format("%.2f MB/s (%.1f Mbps)\n", realtimeNetData/1024f, mbps));
                             }else{
-                                sb.append(String.format("%.2f", realtimeNetData) +"K/s\n");
+                                sb.append(String.format("%.1f KB/s (%.1f Mbps)\n", realtimeNetData, mbps));
                             }
                         }
                         lastNetDataNum=netData;
