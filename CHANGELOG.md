@@ -2,6 +2,12 @@
 
 All notable changes to **VR Cinema** are documented in this file.
 
+## [2.3.2] — 2027-01-01
+### Fixed
+- **Fixed squashed / clipped button text across all screens and the in-stream VR Setup panel**:
+  - Replaced rigid fixed heights (`34dp–44dp`) with `wrap_content` + `minHeight`, zeroed Material 3 vertical insets (`insetTop`/`insetBottom="0dp"`), and set balanced horizontal/vertical padding with centered single-line labels across `activity_main.xml`, `activity_game_mode.xml`, `activity_vr_player.xml`, `activity_vr_game_stream.xml`, and `vr_stream_setup_overlay.xml`.
+  - Made **Open Artemis PC Gaming** full-width in Game Mode and paired **Apollo (PC)** + **Artemis APK** in a clean 2-column row underneath so no label gets cramped on standard phone screens.
+
 ## [2.3.1] — 2027-01-01
 ### Fixed
 - **Bitrate stuck low (~2.7 Mbps) even when set to 50 Mbps**:

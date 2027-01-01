@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clickable="false"
@@ -9,18 +10,26 @@
     <Button
         android:id="@+id/btnVrQuickSetup"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
         android:layout_margin="14dp"
-        android:alpha="0.82"
+        android:alpha="0.88"
         android:backgroundTint="#CC111827"
+        android:gravity="center"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:maxLines="1"
+        android:minHeight="38dp"
         android:minWidth="0dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
+        android:paddingStart="14dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="8dp"
         android:text="VR Setup"
         android:textAllCaps="false"
         android:textColor="#38BDF8"
-        android:textSize="12sp" />
+        android:textSize="12sp"
+        app:cornerRadius="19dp" />
 
     <!-- Live VR Setup Panel -->
     <ScrollView
@@ -64,14 +73,19 @@
 
                 <Button
                     android:id="@+id/btnVrZoomOut"
-                    android:layout_width="38dp"
-                    android:layout_height="34dp"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:minHeight="0dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
                     android:text="-"
-                    android:textColor="#FFFFFF" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp" />
 
                 <SeekBar
                     android:id="@+id/seekVrZoom"
@@ -83,14 +97,19 @@
 
                 <Button
                     android:id="@+id/btnVrZoomIn"
-                    android:layout_width="38dp"
-                    android:layout_height="34dp"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:minHeight="0dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
                     android:text="+"
-                    android:textColor="#FFFFFF" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp" />
             </LinearLayout>
 
             <!-- Screen Size -->
@@ -111,14 +130,19 @@
 
                 <Button
                     android:id="@+id/btnVrSizeDown"
-                    android:layout_width="38dp"
-                    android:layout_height="34dp"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:minHeight="0dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
                     android:text="-"
-                    android:textColor="#FFFFFF" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp" />
 
                 <SeekBar
                     android:id="@+id/seekVrSize"
@@ -130,14 +154,19 @@
 
                 <Button
                     android:id="@+id/btnVrSizeUp"
-                    android:layout_width="38dp"
-                    android:layout_height="34dp"
+                    android:layout_width="40dp"
+                    android:layout_height="38dp"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:minHeight="0dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
                     android:text="+"
-                    android:textColor="#FFFFFF" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp" />
             </LinearLayout>
 
             <!-- Eye Separation (IPD) -->
@@ -208,37 +237,67 @@
                 <Button
                     android:id="@+id/btnVrRecenter"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minHeight="40dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="6dp"
+                    android:paddingTop="9dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="9dp"
                     android:text="Recenter"
                     android:textAllCaps="false"
-                    android:textSize="11sp" />
+                    android:textSize="12sp"
+                    app:cornerRadius="10dp" />
 
                 <Button
                     android:id="@+id/btnVrReset"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minHeight="40dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="6dp"
+                    android:paddingTop="9dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="9dp"
                     android:text="Reset"
                     android:textAllCaps="false"
-                    android:textSize="11sp" />
+                    android:textSize="12sp"
+                    app:cornerRadius="10dp" />
 
                 <Button
                     android:id="@+id/btnVrClose"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minHeight="40dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="6dp"
+                    android:paddingTop="9dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="9dp"
                     android:text="Done"
                     android:textAllCaps="false"
-                    android:textSize="11sp" />
+                    android:textSize="12sp"
+                    app:cornerRadius="10dp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
